@@ -2,6 +2,9 @@ import { AnimatePresence, useScroll } from "motion/react"
 import * as m from "motion/react-m"
 import { useEffect, useRef, useState } from "react"
 
+// Raise this with each update to the page.
+const version = "0"
+
 type SectionLink = { id: string; label: string }
 
 function useCurrentSection(links: SectionLink[]) {
@@ -61,6 +64,7 @@ export function Header({ links }: { links: SectionLink[] }) {
       <div className="header-bar">
         <a className="header-name" href="#main">Lab robot workflow</a>
         <nav className="header-links" aria-label="Sections">{items}</nav>
+        <span className="header-version" aria-label={`Version ${version}`} role="note">v{version}</span>
         <button
           ref={toggle}
           className="menu-toggle"

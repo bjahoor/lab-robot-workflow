@@ -236,13 +236,12 @@ main::before,
   z-index: 2;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   width: calc(100% - var(--margin) * 2);
   max-width: 74.5rem;
   min-height: var(--header);
   margin-inline: auto;
 }
-.header-name { font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
+.header-name { margin-right: auto; white-space: nowrap; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
 
 .header-links { display: flex; gap: 31px; }
 .header-links a {
@@ -268,6 +267,8 @@ main::before,
 }
 .header-links a:is(:hover, [aria-current]) { color: var(--ink); }
 .header-links a:is(:hover, [aria-current])::after { opacity: 1; translate: -50%; }
+
+.header-version { margin-left: 31px; color: var(--text-3); font-size: 15px; font-variant-numeric: tabular-nums; }
 
 .header-progress {
   position: absolute;
@@ -309,6 +310,9 @@ main::before,
   top: calc(100% + 1px);
   right: 0;
   left: 0;
+  max-height: calc(100dvh - var(--header) - 1px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 12px var(--margin) 24px;
   border-bottom: 1px solid var(--line);
   background: var(--ground);
@@ -606,6 +610,7 @@ main::before,
 
 @media (width <= 60rem) {
   .header-links { display: none; }
+  .header-version { margin-inline: 12px 8px; }
   .menu-toggle { display: grid; }
 }
 @media (width <= 56.25rem) {
