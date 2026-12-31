@@ -10,14 +10,17 @@
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.36",
+    "@react-three/fiber": "9.8.2",
     "@stylexjs/stylex": "0.19.2",
     "motion": "15.0.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "@types/three": "0.188.0",
     "@vitejs/plugin-react": "6.4.0",
     "typescript": "7.1.2",
     "vite": "8.4.6"

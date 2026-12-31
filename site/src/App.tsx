@@ -9,13 +9,13 @@ import { Failures } from "./sections/Failures"
 import { Hardware } from "./sections/Hardware"
 import { Opening } from "./sections/Opening"
 import { Perception } from "./sections/Perception"
-import { Problem } from "./sections/Problem"
 import { Skills } from "./sections/Skills"
+import { Task } from "./sections/Task"
 import { theme } from "./theme"
 import { useSmoothScroll } from "./useSmoothScroll"
 
 const links = [
-  { id: "problem", label: "Problem" },
+  { id: "task", label: "Task" },
   { id: "hardware", label: "Hardware" },
   { id: "skills", label: "Skills" },
   { id: "perception", label: "Perception" },
@@ -35,7 +35,7 @@ export function App() {
           <Header links={links} />
           <main id="main">
             <Opening />
-            <Problem />
+            <Task />
             <Hardware />
             <Skills />
             <Perception />

@@ -2,7 +2,6 @@ import { AnimatePresence, useScroll } from "motion/react"
 import * as m from "motion/react-m"
 import { useEffect, useRef, useState } from "react"
 
-// Raise this with each update to the page.
 const version = "0"
 
 type SectionLink = { id: string; label: string }
