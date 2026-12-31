@@ -9,15 +9,20 @@ const open = async (page: Page, [width, height]: number[]) => {
   await expect(page.locator("main h1")).toBeVisible()
 }
 
+/** Waits for the loading screen to go away. Test machines draw 3D slowly, so this can take a while. */
+const loaded = (page: Page) => expect(page.locator("#loading")).toHaveCount(0, { timeout: 60_000 })
+
 /** Some test machines have no graphics card, and then not every browser can draw in 3D. */
 const canDraw3D = (page: Page) => page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"))
 
 test("every section loads without errors", async ({ page }) => {
+  test.slow()
   const errors: string[] = [], logged: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
   page.on("console", (message) => { if (message.type() === "error") logged.push(message.text()) })
 
   await open(page, [1280, 680])
+  await loaded(page)
   const sections = page.locator("main > section")
   for (const section of await sections.all()) {
     await section.scrollIntoViewIfNeeded()
@@ -51,15 +56,45 @@ for (const size of laptops) {
   })
 }
 
-test("the 3D scenes show, and the skills play one after another", async ({ page }) => {
+test("the loading screen covers the page until every 3D scene is ready", async ({ page }) => {
+  test.slow()
+  // Holds back one model, so loading can't finish.
+  let release = () => {}
+  const held = new Promise<void>((resolve) => { release = resolve })
+  await page.route("**/hand-left.glb", async (route) => { await held; await route.continue() })
   await open(page, [1280, 680])
   test.skip(!await canDraw3D(page), "This browser can't draw in 3D here")
+  await page.waitForTimeout(3000)
+  await expect(page.locator("#loading")).toBeVisible()
+  await expect(page.locator("#root")).toHaveAttribute("inert")
+  release()
+  await loaded(page)
+  await expect(page.locator("#root")).not.toHaveAttribute("inert")
+})
+
+test("the page still opens when 3D can't run", async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext as (...args: unknown[]) => unknown
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      return type.startsWith("webgl") ? null : real.call(this, type, ...rest)
+    } as typeof HTMLCanvasElement.prototype.getContext
+  })
+  await open(page, [1280, 680])
+  await loaded(page)
+})
+
+test("the 3D scenes show, and the skills play one after another", async ({ page }) => {
+  test.slow()
+  await open(page, [1280, 680])
+  test.skip(!await canDraw3D(page), "This browser can't draw in 3D here")
+  await loaded(page)
   await page.locator("#task").scrollIntoViewIfNeeded()
   await expect(page.locator("#task canvas").first()).toBeVisible()
   await page.locator("#breakdown").scrollIntoViewIfNeeded()
   const playing = page.locator("#breakdown [aria-current] h3")
   await expect(playing).toContainText("Change the tool", { timeout: 20_000 })
   await expect(playing).toContainText("Change the tip", { timeout: 20_000 })
+  await expect(page.locator("#breakdown li").first()).toHaveAttribute("data-done", "true")
 })
 
 test("nothing plays with reduced motion on", async ({ page }) => {

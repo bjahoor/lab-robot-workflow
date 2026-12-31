@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "playwright test"
+    "test": "xvfb-run -a playwright test"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.36",

@@ -1,6 +1,8 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { Suspense, use, useEffect, useRef, useState, type Ref } from "react"
 import { MathUtils, Object3D, PerspectiveCamera, PlaneGeometry, Vector3, type Group } from "three"
+import { setLoaded } from "../loading"
+import { prepare, useThirtyFrames } from "./frames"
 import { Clipboard, type ClipboardHandle } from "./lab/Clipboard"
 import { grips, Hand, pressing, type HandHandle } from "./lab/Hand"
 import { Machine } from "./lab/Machine"
@@ -52,8 +54,12 @@ function setDone(lab: Lab, done: number) {
     lab.vials.setLevel(vial, i < done ? amount : 0)
     lab.vials.setRing(vial, false)
   })
-  lab.clipboard.show(done, -1)
-  lab.tablet.show(done, -1, -1)
+}
+
+/** Updates the list and the record. Call it once per frame, because every change redraws both pictures. */
+function showLists({ clipboard, tablet }: Lab, done: number, current = -1, marked = -1) {
+  clipboard.show(done, current)
+  tablet.show(done, current, marked)
 }
 
 /** Things a stage doesn't need stay hidden, then grow in when it starts. */
@@ -67,6 +73,7 @@ function setSize(group: Group, size: number) {
 function moveRack(t: number, lab: Lab) {
   const { rack, left, right } = lab
   setDone(lab, 0)
+  showLists(lab, 0)
   const out = ease(t, 0.2, 0.46), across = ease(t, 0.46, 0.76), down = ease(t, 0.72, 0.86)
   const { position, rotation } = rack.group
   position.lerpVectors(IN_BAY, PULLED_OUT, out)
@@ -94,7 +101,7 @@ const overTube = ({ tube }: Transfer) => {
 const overVial = ({ vial }: Transfer) => v(VIALS.x + vialAt(vial), TRAVEL, VIALS.z)
 
 function transferSamples(t: number, lab: Lab) {
-  const { rack, vials, pipette, clipboard, tablet, left, right } = lab
+  const { rack, vials, pipette, left, right } = lab
   const done = turns.filter(([, end]) => t >= end).length
   const before = done ? overVial(transfers[done - 1]) : PIPETTE_AWAY
   const { position } = pipette.group
@@ -104,6 +111,7 @@ function transferSamples(t: number, lab: Lab) {
   if (done === ALL) {
     position.lerpVectors(before, PIPETTE_AWAY, ease(t, 0.97, 1))
     pipette.set(0, 0)
+    showLists(lab, ALL)
   } else {
     const transfer = transfers[done], [start, end] = turns[done]
     const u = clamp((t - start) / (end - start), 0, 1)
@@ -120,13 +128,8 @@ function transferSamples(t: number, lab: Lab) {
 
     // The list leads. A tube is marked first, then the pipette goes to it.
     const current = t > 0.02 ? done : -1
-    if (pour > 0.98) {
-      clipboard.show(done + 1, -1)
-      tablet.show(done + 1, -1, done)
-    } else {
-      clipboard.show(done, current)
-      tablet.show(done, current, -1)
-    }
+    if (pour > 0.98) showLists(lab, done + 1, -1, done)
+    else showLists(lab, done, current)
   }
   right.hold(pipette.group, grips.pipette)
   right.pose(grips.pipette.pose, pressing, press)
@@ -150,8 +153,9 @@ function handOff(t: number, lab: Lab) {
 
   // Then each line of the record lights up with its vial.
   const line = Math.floor(((t - 0.66) / 0.3) * ALL)
-  if (line < 0 || line >= ALL) return
-  tablet.show(ALL, -1, line)
+  const lit = line >= 0 && line < ALL
+  showLists(lab, ALL, -1, lit ? line : -1)
+  if (!lit) return
   vials.setRing(transfers[line].vial, true)
 }
 
@@ -218,19 +222,24 @@ type Props = {
   onPlace: (spot: string, x: number, y: number) => void
 }
 
+/** The scene waits until its slow first drawing is done. */
+type Ready = { ready: boolean; onReady: () => void }
+
 /** The task done by hand on one bench. The camera glides from stage to stage. */
 export default function TaskScene(props: Props) {
+  const [ready, setReady] = useState(false)
+  useEffect(() => setLoaded("task", 0.3), [])
   return (
     <Canvas
       flat
       shadows="percentage"
       dpr={[1, 2]}
-      frameloop={!props.running ? "never" : props.still ? "demand" : "always"}
+      frameloop={props.running && ready ? "demand" : "never"}
       camera={{ near: 1, far: 900 }}
       style={{ pointerEvents: "none" }}
     >
       <Suspense fallback={null}>
-        <Bench {...props} />
+        <Bench {...props} ready={ready} onReady={() => setReady(true)} />
       </Suspense>
     </Canvas>
   )
@@ -241,7 +250,7 @@ const handoffMat = plate(50, 24, 0.25)
 const floor = new PlaneGeometry(900, 900).rotateX(-Math.PI / 2)
 const marking = new PlaneGeometry(50, 24).rotateX(-Math.PI / 2)
 
-function Bench({ stage, still, loop, onProgress, onDone, onPlace }: Props) {
+function Bench({ stage, running, still, loop, onProgress, onDone, onPlace, ready, onReady }: Props & Ready) {
   use(fontReady)
   const refs = {
     rack: useRef<TubeRackHandle>(null!),
@@ -254,7 +263,15 @@ function Bench({ stage, still, loop, onProgress, onDone, onPlace }: Props) {
     right: useRef<HandHandle>(null!),
   }
   const clock = useRef({ stage, t: 0, view: stage })
-  const invalidate = useThree((state) => state.invalidate)
+  const { gl, scene, camera, advance, invalidate } = useThree()
+  useThirtyFrames(running && ready && !still)
+  useEffect(() => {
+    setLoaded("task", 0.5)
+    prepare(gl, scene, camera).then(() => advance(0)).finally(() => {
+      setLoaded("task", 1)
+      onReady()
+    })
+  }, [gl, scene, camera, advance])
   // When still, draw once more after any change, so an opened note is placed too.
   useEffect(() => invalidate())
 

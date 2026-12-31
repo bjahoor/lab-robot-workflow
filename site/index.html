@@ -8,9 +8,31 @@
     <meta name="theme-color" content="#edeae6" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23edeae6'/%3E%3Cg transform='translate(4 4) scale(.75)' fill='%231d1f26'%3E%3Cpath fill='%23ff5a1f' d='M10 13h12v11a6 6 0 0 1-12 0z'/%3E%3Cpath fill='none' stroke='%231d1f26' stroke-width='4' d='M10 4V24a6 6 0 0 0 12 0V4'/%3E%3Crect x='6' width='20' height='7' rx='2'/%3E%3C/g%3E%3C/svg%3E" />
     <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      /* The loading screen. It is here so it shows before anything else has loaded. The vial fills up as src/loading.ts reports progress. */
+      html:has(#loading:not([data-done])) { overflow: hidden; scrollbar-gutter: stable; }
+      #loading { --loaded: 0%; position: fixed; inset: 0; z-index: 200; display: grid; place-content: center; justify-items: center; gap: 24px; background: #edeae6; color: #1d1f26; transition: opacity .6s .45s, visibility 0s 1.05s; }
+      #loading[data-done] { opacity: 0; visibility: hidden; pointer-events: none; }
+      #loading p { margin: 0; font: 500 16px/1.5 "Instrument Sans", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+      .loading-vial { position: relative; }
+      .loading-vial svg { position: relative; display: block; height: 120px; fill: none; stroke: #1d1f26; stroke-linecap: round; stroke-linejoin: round; }
+      .loading-vial div { position: absolute; top: 39%; left: 29.8%; width: 40.4%; height: 57.5%; border-radius: 0 0 99px 99px; overflow: hidden; }
+      .loading-vial i { display: block; height: 100%; background: #ff5a1f; transform: translateY(calc(100% - var(--loaded))); transition: transform .4s cubic-bezier(.2, .7, .2, 1); }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="loading" role="status">
+      <div class="loading-vial" aria-hidden="true">
+        <div><i></i></div>
+        <svg viewBox="6.35 1 19.3 26">
+          <path stroke-width="1.8" d="M12.1 11V22.2a3.9 3.9 0 0 0 7.8 0V11" />
+          <rect fill="#1d1f26" stroke="none" x="10.7" y="7.55" width="10.6" height="3.75" rx=".9" />
+          <path stroke-width="3.25" d="M16 4.625v-2M7.975 14V4.625h16.05V14" />
+        </svg>
+      </div>
+      <p>Loading 0%</p>
+    </div>
+    <div id="root" inert></div>
     <script type="module" src="/main.tsx"></script>
   </body>
 </html>

@@ -1,6 +1,8 @@
 import { Canvas, createPortal, useFrame, useThree } from "@react-three/fiber"
 import { Fragment, Suspense, use, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type FC, type Ref, type RefObject } from "react"
 import { CylinderGeometry, MathUtils, Object3D, PerspectiveCamera, PlaneGeometry, Scene, Vector3, type Group, type Mesh } from "three"
+import { setLoaded } from "../loading"
+import { prepare, useThirtyFrames } from "./frames"
 import { Machine } from "./lab/Machine"
 import { INK, materials, ORANGE } from "./lab/materials"
 import { fontReady, Part, plate, useDrawing, write } from "./lab/Part"
@@ -224,6 +226,8 @@ type SkillScene = {
   seconds: number
   /** Goes straight into the next skill, without a rest. */
   chained?: boolean
+  /** Rests longer before the next one. 1 is the end of the movement. */
+  end?: number
   /** The moment to show while it waits. */
   poster: number
   /** What the picture has to fit, in centimeters, and the side it is seen from. */
@@ -239,7 +243,7 @@ const skills: SkillScene[] = [
   { Skill: ChangeTip, seconds: 1.6, chained: true, poster: 0.86, view: { target: v(0.3, 20, 0), size: [34, 46], from: v(30, 42, 100) } },
   { Skill: DrawLiquid, seconds: 1.6, chained: true, poster: 0.56, view: { target: v(0, 17, 0), size: [22, 38], from: v(22, 23, 100) } },
   { Skill: ReleaseLiquid, seconds: 1.6, poster: 0.55, view: { target: v(0.4, 16, 0.6), size: [23, 38], from: v(22, 27, 100) } },
-  { Skill: HandOff, seconds: 2, poster: 0.5, view: { target: v(0.5, 9.5, 2), size: [35, 36], from: v(26, 54, 100) } },
+  { Skill: HandOff, seconds: 2, end: 1.4, poster: 0.5, view: { target: v(0.5, 9.5, 2), size: [35, 36], from: v(26, 54, 100) } },
 ]
 
 type Props = {
@@ -261,20 +265,25 @@ type Props = {
   onDone: () => void
 }
 
+/** The scene waits until its slow first drawing is done. */
+type Ready = { ready: boolean; onReady: () => void }
+
 /** All six skills. They are drawn one at a time on a hidden canvas as big as one picture, then copied to their own. */
 export default function SkillsScene(props: Props) {
+  const [ready, setReady] = useState(false)
+  useEffect(() => setLoaded("skills", 0.2), [])
   return (
     <Canvas
       flat
       shadows="percentage"
       dpr={[1, 2]}
-      frameloop={!props.running ? "never" : props.still ? "demand" : "always"}
+      frameloop={props.running && ready ? "demand" : "never"}
       // Ignores that a running box is a little bigger.
       resize={{ offsetSize: true }}
       style={{ position: "absolute", inset: 0, visibility: "hidden" }}
     >
       <Suspense fallback={null}>
-        <Skills {...props} />
+        <Skills {...props} ready={ready} onReady={() => setReady(true)} />
       </Suspense>
     </Canvas>
   )
@@ -297,14 +306,28 @@ function clear(picture: HTMLCanvasElement, width: number, height: number) {
   return picture.getContext("2d")!
 }
 
-function Skills({ pictures, active, backwards, turn, still, loop, onProgress, onDone }: Props) {
+function Skills({ pictures, active, backwards, turn, running, still, loop, onProgress, onDone, ready, onReady }: Props & Ready) {
   use(fontReady)
   const [scenes] = useState(() => skills.map(() => new Scene()))
   const [camera] = useState(() => new PerspectiveCamera(FIELD_OF_VIEW, 1, 1, 1500))
   const handles = useRef<SkillHandle[]>([])
   const clock = useRef({ t: 0, turn })
   const [films] = useState(() => skills.map(() => ({ poster: newPicture(), live: newPicture(), shown: 0, ready: false })))
-  const { size, viewport, invalidate } = useThree()
+  const { gl, size, viewport, advance, invalidate } = useThree()
+  useThirtyFrames(running && ready && !still)
+  useEffect(() => {
+    const prepareAll = async () => {
+      for (const [i, scene] of scenes.entries()) {
+        await prepare(gl, scene, camera)
+        setLoaded("skills", 0.2 + (0.7 * (i + 1)) / scenes.length)
+      }
+      advance(0)
+    }
+    prepareAll().finally(() => {
+      setLoaded("skills", 1)
+      onReady()
+    })
+  }, [gl, scenes, camera, advance])
 
   // A waiting picture is drawn once, and again after a new size.
   useEffect(() => {
@@ -314,7 +337,7 @@ function Skills({ pictures, active, backwards, turn, still, loop, onProgress, on
 
   // The 1 means this draws the picture itself.
   useFrame(({ gl }, delta) => {
-    const now = clock.current, { seconds, chained } = skills[active], end = chained && !loop ? 1 : END
+    const now = clock.current, { seconds, chained } = skills[active], end = chained && !loop ? 1 : skills[active].end ?? END
     if (now.turn !== turn) Object.assign(now, { turn, t: 0 })
     else if (!still) now.t += (Math.min(0.1, delta) / seconds) * (backwards ? BACKWARDS_SPEED : 1)
     if (now.t >= end && loop) now.t = 0

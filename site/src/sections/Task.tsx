@@ -54,7 +54,6 @@ export function Task() {
   const dots = useRef(new Map<string, HTMLButtonElement>())
   const bars = useRef<HTMLElement[]>([])
   const hover = useRef(0)
-  const near = useInView(frame, { once: true, margin: "600px" })
   const seen = useInView(frame)
   const still = useReducedMotion() ?? false
   const { title, text, dots: spots } = stages[stage]
@@ -91,19 +90,17 @@ export function Task() {
       <Reveal className="stages">
         <div ref={frame} className="run stage-scene" onClick={() => setOpen(null)}>
           <div className="stage-picture" role="img" aria-label={`${title}. ${text}`}>
-            <SceneBoundary>
+            <SceneBoundary scene="task">
               <Suspense>
-                {near && (
-                  <TaskScene
-                    stage={stage}
-                    running={seen}
-                    still={still}
-                    loop={resting || open !== null}
-                    onProgress={showProgress}
-                    onDone={() => choose((stage + 1) % stages.length)}
-                    onPlace={place}
-                  />
-                )}
+                <TaskScene
+                  stage={stage}
+                  running={seen}
+                  still={still}
+                  loop={resting || open !== null}
+                  onProgress={showProgress}
+                  onDone={() => choose((stage + 1) % stages.length)}
+                  onPlace={place}
+                />
               </Suspense>
             </SceneBoundary>
           </div>
