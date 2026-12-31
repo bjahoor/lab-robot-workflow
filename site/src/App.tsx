@@ -2,29 +2,31 @@ import { Theme } from "@astryxdesign/core/theme"
 import { LazyMotion, MotionConfig, domAnimation } from "motion/react"
 import { Footer } from "./components/Footer"
 import { Header } from "./components/Header"
-import { Cards } from "./sections/Cards"
-import { Colors } from "./sections/Colors"
-import { Forms } from "./sections/Forms"
-import { Lists } from "./sections/Lists"
+import { Chaining } from "./sections/Chaining"
+import { Decisions } from "./sections/Decisions"
+import { Example } from "./sections/Example"
+import { Failures } from "./sections/Failures"
+import { Hardware } from "./sections/Hardware"
 import { Opening } from "./sections/Opening"
-import { Parts } from "./sections/Parts"
-import { Points } from "./sections/Points"
-import { Statement } from "./sections/Statement"
-import { Type } from "./sections/Type"
+import { Perception } from "./sections/Perception"
+import { Problem } from "./sections/Problem"
+import { Skills } from "./sections/Skills"
 import { theme } from "./theme"
+import { useSmoothScroll } from "./useSmoothScroll"
 
-// Every section below Opening is a placeholder that shows the page's elements in use.
 const links = [
-  { id: "colors", label: "Colors" },
-  { id: "type", label: "Type" },
-  { id: "parts", label: "Parts" },
-  { id: "cards", label: "Cards" },
-  { id: "lists", label: "Lists" },
-  { id: "forms", label: "Forms" },
-  { id: "points", label: "Points" },
+  { id: "problem", label: "Problem" },
+  { id: "hardware", label: "Hardware" },
+  { id: "skills", label: "Skills" },
+  { id: "perception", label: "Perception" },
+  { id: "chaining", label: "Chaining" },
+  { id: "example", label: "Example" },
+  { id: "failures", label: "Failures" },
+  { id: "decisions", label: "Decisions" },
 ]
 
 export function App() {
+  useSmoothScroll()
   return (
     <Theme theme={theme} mode="light">
       <LazyMotion features={domAnimation} strict>
@@ -33,14 +35,14 @@ export function App() {
           <Header links={links} />
           <main id="main">
             <Opening />
-            <Colors />
-            <Type />
-            <Parts />
-            <Cards />
-            <Lists />
-            <Forms />
-            <Points />
-            <Statement />
+            <Problem />
+            <Hardware />
+            <Skills />
+            <Perception />
+            <Chaining />
+            <Example />
+            <Failures />
+            <Decisions />
           </main>
           <Footer />
         </MotionConfig>

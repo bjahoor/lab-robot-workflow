@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { Reveal } from "./Reveal"
 
-type Props = { id: string; title: string; intro?: string; tint?: boolean; children: ReactNode }
+type Props = { id: string; title: string; intro?: string; tint?: boolean; children?: ReactNode }
 
 /** A light section with a title. `tint` fills the frame with the panel color. */
 export function Section({ id, title, intro, tint, children }: Props) {

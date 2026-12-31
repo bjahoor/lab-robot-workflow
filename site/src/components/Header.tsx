@@ -43,7 +43,7 @@ export function Header({ links }: { links: SectionLink[] }) {
       setOpen(false)
       toggle.current?.focus()
     }
-    const wide = matchMedia("(width > 60rem)")
+    const wide = matchMedia("(width > 72rem)")
     const onWide = () => wide.matches && setOpen(false)
     document.addEventListener("keydown", onKey)
     wide.addEventListener("change", onWide)
@@ -62,7 +62,7 @@ export function Header({ links }: { links: SectionLink[] }) {
   return (
     <header className="header">
       <div className="header-bar">
-        <a className="header-name" href="#main">Lab robot workflow</a>
+        <a className="header-name" href="#top">Robotic Sample Transfer Workflow</a>
         <nav className="header-links" aria-label="Sections">{items}</nav>
         <span className="header-version" aria-label={`Version ${version}`} role="note">v{version}</span>
         <button
