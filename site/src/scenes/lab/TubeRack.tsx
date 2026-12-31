@@ -23,8 +23,14 @@ export const tubeAt = (row: number, column: number): Point => [(3 - row) * PITCH
 const tubes = Array.from({ length: ROWS * COLUMNS }, (_, i) => ({ row: Math.floor(i / COLUMNS) + 1, column: (i % COLUMNS) + 1 }))
 const holes = tubes.map(({ row, column }) => tubeAt(row, column))
 
-const top = plate(WIDTH, LENGTH, 0.5, holes, 0.87)
-const middle = plate(WIDTH - 0.8, LENGTH - 1, 0.35, holes, 0.87)
+/** The round pieces. There are 75 of each, so how finely they are cut decides how heavy the rack is. */
+const cut = (curveSegments: number, sides: number) => ({
+  top: plate(WIDTH, LENGTH, 0.5, holes, 0.87, curveSegments),
+  middle: plate(WIDTH - 0.8, LENGTH - 1, 0.35, holes, 0.87, curveSegments),
+  glass: lathe([[0, 0], [0.45, 0.12], [0.72, 0.45], [0.8, 0.9], [0.8, 12.35], [0.88, 12.5]], sides),
+  liquid: new CylinderGeometry(0.66, 0.5, 1, sides - 2).translate(0, 0.5, 0),
+})
+const fine = cut(9, 16), rough = cut(4, 8)
 const base = plate(WIDTH, LENGTH, 0.7)
 const lip = extrude([[0, 0], [2.3, -0.8], [2.3, -1.25], [0, -0.9]], 8.4).rotateY(-Math.PI / 2).translate(4.2, 0, 0)
 const half = LENGTH / 2, wall = HEIGHT - 0.5, open = half - 1.6
@@ -33,18 +39,22 @@ const side = extrude(
   [[-open, 1.2], [-open, 7.6], [-open + 1.5, 9.1], [open - 1.5, 9.1], [open, 7.6], [open, 1.2]],
 ).rotateY(Math.PI / 2)
 
-const glass = lathe([[0, 0], [0.45, 0.12], [0.72, 0.45], [0.8, 0.9], [0.8, 12.35], [0.88, 12.5]], 16)
-const liquid = new CylinderGeometry(0.66, 0.5, 1, 14).translate(0, 0.5, 0)
 const ring = new RingGeometry(0.88, 1.1, 24).rotateX(-Math.PI / 2)
 
 const matrix = new Matrix4(), upright = new Quaternion(), spot = new Vector3(), size = new Vector3()
 const fill = ([x, z]: Point, height: number) =>
   matrix.compose(spot.set(x, TUBE_BOTTOM + 0.25, z), upright, size.set(1, Math.max(0.0001, height), 1))
 
-type Props = Omit<ThreeElements["group"], "ref"> & { ref?: Ref<TubeRackHandle>; transfers?: Transfer[] }
+type Props = Omit<ThreeElements["group"], "ref"> & {
+  ref?: Ref<TubeRackHandle>
+  transfers?: Transfer[]
+  /** A lighter version for small pictures, where the difference can't be seen. */
+  small?: boolean
+}
 
 /** The collection rack: 5 rows of 15 tubes, 16 x 125 mm. The handle is at +z. Without `transfers` it is empty. */
-export function TubeRack({ ref, transfers, ...props }: Props) {
+export function TubeRack({ ref, transfers, small = false, ...props }: Props) {
+  const { top, middle, liquid } = small ? rough : fine
   const group = useRef<Group>(null!)
   const listed = useRef<InstancedMesh>(null!)
 
@@ -59,8 +69,8 @@ export function TubeRack({ ref, transfers, ...props }: Props) {
 
   return (
     <group ref={group} {...props}>
-      <Part material={m.rack} geometry={top} position-y={HEIGHT - 0.5} />
-      <Part material={m.rack} geometry={middle} position-y={5.2} />
+      <Part material={m.rack} geometry={top} castShadow={!small} position-y={HEIGHT - 0.5} />
+      <Part material={m.rack} geometry={middle} castShadow={!small} position-y={5.2} />
       <Part material={m.rack} geometry={base} />
       <Part material={m.rack} box={[WIDTH, wall, 0.7]} position={[0, wall / 2, half - 0.35]} />
       <Part material={m.rack} box={[WIDTH, wall, 0.7]} position={[0, wall / 2, 0.35 - half]} />
@@ -70,7 +80,7 @@ export function TubeRack({ ref, transfers, ...props }: Props) {
       <Part material={m.label} box={[7.6, 0.9, 0.08]} position={[0, 9.55, half + 0.04]} />
       {transfers && (
         <>
-          <Tubes transfers={transfers} />
+          <Tubes transfers={transfers} small={small} />
           <instancedMesh ref={listed} args={[liquid, m.listed, transfers.length]} frustumCulled={false} />
         </>
       )}
@@ -79,7 +89,8 @@ export function TubeRack({ ref, transfers, ...props }: Props) {
 }
 
 /** The glass, the liquid nobody asked for, and a ring around each listed tube so it is easy to find. */
-function Tubes({ transfers }: { transfers: Transfer[] }) {
+function Tubes({ transfers, small }: { transfers: Transfer[]; small: boolean }) {
+  const { glass, liquid } = small ? rough : fine
   const shells = useRef<InstancedMesh>(null!), others = useRef<InstancedMesh>(null!), rings = useRef<InstancedMesh>(null!)
 
   useLayoutEffect(() => {

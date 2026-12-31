@@ -3,3 +3,4 @@ internal/
 DESIGN.md
 node_modules/
 dist/
+test-results/

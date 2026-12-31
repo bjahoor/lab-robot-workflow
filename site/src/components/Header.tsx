@@ -1,6 +1,7 @@
 import { AnimatePresence, useScroll } from "motion/react"
 import * as m from "motion/react-m"
 import { useEffect, useRef, useState } from "react"
+import { Symbol } from "./Symbol"
 
 const version = "0"
 
@@ -61,7 +62,7 @@ export function Header({ links }: { links: SectionLink[] }) {
   return (
     <header className="header">
       <div className="header-bar">
-        <a className="header-name" href="#top">Robotic Sample Transfer Workflow</a>
+        <a className="header-home" href="#top" aria-label="Back to top"><Symbol /></a>
         <nav className="header-links" aria-label="Sections">{items}</nav>
         <span className="header-version" aria-label={`Version ${version}`} role="note">v{version}</span>
         <button

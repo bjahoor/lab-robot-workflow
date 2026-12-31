@@ -1,6 +1,7 @@
 import { useInView, useReducedMotion } from "motion/react"
-import { Component, lazy, Suspense, useRef, useState, type PointerEvent, type ReactNode } from "react"
+import { lazy, Suspense, useRef, useState, type PointerEvent } from "react"
 import { Reveal } from "../components/Reveal"
+import { SceneBoundary } from "../components/SceneBoundary"
 import { Section } from "../components/Section"
 
 const TaskScene = lazy(() => import("../scenes/TaskScene"))
@@ -154,11 +155,4 @@ export function Task() {
       </Reveal>
     </Section>
   )
-}
-
-/** If the 3D scene can't run, its frame stays empty and the rest of the page still works. */
-class SceneBoundary extends Component<{ children: ReactNode }> {
-  state = { failed: false }
-  static getDerivedStateFromError = () => ({ failed: true })
-  render() { return this.state.failed ? null : this.props.children }
 }

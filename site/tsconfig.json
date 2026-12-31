@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["main.tsx", "vite.config.ts", "src"]
+  "include": ["main.tsx", "vite.config.ts", "playwright.config.ts", "src", "tests"]
 }

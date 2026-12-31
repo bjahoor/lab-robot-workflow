@@ -248,9 +248,12 @@ main::before,
   min-height: var(--header);
   margin-inline: auto;
 }
-.header-name { margin-right: auto; white-space: nowrap; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
+.header-home { margin: 0 auto 0 -12px; padding: 8px 12px; }
+.symbol { display: block; width: auto; height: 30px; fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+.symbol-liquid { fill: var(--orange); stroke: none; }
+.symbol-cap { fill: var(--ink); stroke: none; }
 
-.header-links { display: flex; gap: clamp(16px, 4vw - 28px, 31px); white-space: nowrap; }
+.header-links { display: flex; gap: clamp(12px, 4vw - 33px, 31px); white-space: nowrap; }
 .header-links a {
   position: relative;
   padding-block: 6px;
@@ -464,6 +467,71 @@ main::before,
 .stage-list [aria-current] :is(button, .card-text) { color: var(--text); }
 .stage-track { position: absolute; right: 0; bottom: 0; left: 0; height: 2px; background: var(--line); }
 .stage-track span { display: block; height: 100%; background: var(--orange); transform-origin: 0; scale: 0 1; }
+
+/* Breakdown */
+
+.with-aside { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 16px 40px; }
+.section .with-aside h2 + .intro { margin-top: 0; }
+.method {
+  display: inline-flex;
+  align-items: center;
+  height: 23px;
+  padding-inline: 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.method.learned { border-color: var(--orange); background: var(--orange); color: var(--ink); }
+.methods { display: flex; flex-wrap: wrap; gap: 4px; }
+.method-key { display: grid; grid-template-columns: auto auto; grid-area: 1 / 2 / 3; gap: 6px 10px; font-size: 15px; line-height: 23px; }
+.method-key div { display: contents; }
+.method-key .method { width: 100%; }
+.method-key dd { color: var(--text-2); }
+
+/* Arrows between skills that aren't neighbors. Each one lights up while the run is on its path. */
+.skills-flow { --faded: color-mix(in lab, var(--orange) 60%, var(--ground)); position: relative; height: 46px; font-size: 14px; font-weight: 500; line-height: 20px; }
+.skills-flow.below { height: 90px; }
+.skills-flow p { position: absolute; border: 2px solid var(--faded); color: var(--text-3); font: inherit; transition: border-color 0.35s var(--ease), color 0.35s var(--ease); }
+.skills-flow span { position: absolute; left: 50%; padding-inline: 10px; background: var(--ground); white-space: nowrap; translate: -50% -50%; }
+.skills-flow p::before { content: ""; position: absolute; width: 10px; height: 8px; background: var(--faded); clip-path: polygon(50% 0, 100% 100%, 0 100%); transition: background-color 0.35s var(--ease); }
+.skills-flow [data-on="true"] { z-index: 1; border-color: var(--orange); color: var(--ink); }
+.skills-flow [data-on="true"]::before { background: var(--orange); }
+.skills-flow .flow-loop { inset: 9px 25% 10px 41.667%; border-bottom-style: none; }
+.flow-loop span { top: -1px; }
+.skills-flow .flow-loop::before { bottom: 0; left: -6px; rotate: 180deg; }
+.skills-flow.below p { top: 10px; border-top-style: none; }
+.below span { top: calc(100% + 1px); }
+.below p::before { top: 0; }
+.flow-back { right: 25%; bottom: 48px; left: 27.5%; }
+.flow-back::before { left: -6px; }
+.flow-on { right: 8.333%; bottom: 12px; left: 22.5%; }
+.flow-on::before { right: -6px; }
+.skills-note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.skills { --gap: 10px; position: relative; }
+.skills ol { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gap); }
+.skills li {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--ground);
+  cursor: pointer;
+  transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  transition-property: background-color, scale, box-shadow;
+}
+/* The running box floats. It grows into the gaps, so it covers nothing. */
+.skills [aria-current] { z-index: 1; background: var(--panel); scale: 1.04; box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 14%); }
+.skill-picture { position: relative; aspect-ratio: 3 / 3.9; width: 100%; max-height: calc(100svh - var(--header) - 30.5rem); }
+.skill-picture canvas { display: block; width: 100%; height: 100%; }
+.hidden-scene { position: absolute; top: 0; left: 0; width: calc((100% - 5 * var(--gap)) / 6 - 2px); visibility: hidden; pointer-events: none; }
+.skill-track { display: block; height: 2px; background: var(--line); }
+.skill-track span { display: block; height: 100%; background: var(--orange); transform-origin: 0; scale: 0 1; }
+.skill-text { display: grid; gap: 9px; padding: 12px 12px 14px; }
+.skill-text h3 { display: flex; gap: 7px; font-size: 17px; line-height: 1.2; letter-spacing: -0.01em; }
+.skill-text h3 span { color: var(--text-3); }
+.skill-text button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+.skill-text button::after { content: ""; position: absolute; inset: 0; }
+.skill-text .card-text { font-size: 14px; line-height: 1.4; }
 
 /* Record */
 
@@ -750,6 +818,10 @@ main::before,
   .header-links { display: none; }
   .header-version { margin-inline: 12px 8px; }
   .menu-toggle { display: grid; }
+  .skills { --gap: 8px; }
+  .skill-text { padding-inline: 8px; }
+  .skill-text h3 { gap: 5px; font-size: 16px; }
+  .skill-text .method { padding-inline: 6px; }
 }
 /* Laptops with little height: everything in a section should still fit on one screen. */
 @media (width > 56.25rem) and (height <= 47rem) {
@@ -764,6 +836,13 @@ main::before,
   .stage-list li { padding-block: 10px 11px; }
   .stage-list h3 { margin-block: 6px 4px; }
   .stage-list .card-text { line-height: 1.4; }
+  .with-aside { display: grid; gap: 8px 40px; margin-bottom: 16px; }
+  .with-aside h2 { max-width: none; }
+  .skill-picture { max-height: max(5.5rem, 100svh - var(--header) - 24rem); }
+  .skills-flow { height: 36px; }
+  .skills-flow.below { height: 78px; }
+  .flow-back { bottom: 44px; }
+  .flow-on { bottom: 11px; }
 }
 @media (width > 56.25rem) and (height <= 35rem) {
   .section-head { margin-bottom: 14px; }
@@ -771,10 +850,30 @@ main::before,
   .stage-list li { padding-block: 6px 7px; }
   .stage-list h3 { margin-block: 3px 2px; font-size: 19px; }
   .stage-list .card-text { font-size: 15px; line-height: 1.3; }
+  .with-aside { gap: 4px 40px; margin-bottom: 6px; }
+  .method-key { gap: 3px 10px; font-size: 14px; line-height: 21px; }
+  .method-key .method { height: 21px; }
+  .skill-text { gap: 6px; padding-block: 8px 9px; }
+  .skill-text .card-text { font-size: 13px; line-height: 1.3; }
+  .skills-flow { height: 32px; }
+  .skills-flow.below { height: 62px; }
+  .flow-back { bottom: 36px; }
+  .flow-on { bottom: 9px; }
+}
+/* The text in the skill boxes takes more lines here. */
+@media (56.25rem < width <= 66rem) and (height <= 47rem) {
+  .skill-picture { max-height: max(5.5rem, 100svh - var(--header) - 28.75rem); }
 }
 @media (width <= 56.25rem) {
   .opening-grid, .stages, .split, .dot-cards, .number-cards, .points .content { grid-template-columns: minmax(0, 1fr); }
   .stage-scene { aspect-ratio: 4 / 3; max-height: none; }
+  .with-aside { grid-template-columns: minmax(0, 1fr); }
+  .method-key { grid-area: auto; justify-content: start; }
+  .skills-flow { display: none; }
+  .skills-note { position: static; width: auto; height: auto; margin-bottom: 10px; clip-path: none; font-size: 15px; font-weight: 500; }
+  .skills ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hidden-scene { width: calc((100% - var(--gap)) / 2 - 2px); }
+  .skill-picture { aspect-ratio: 1; max-height: none; }
   .dot-cards article + article { border-top: 1px solid var(--line); border-left: 0; }
   .swatches { grid-template-columns: repeat(2, 1fr); }
   .points-count { display: none; }
@@ -786,7 +885,6 @@ main::before,
   main::before, .header::before, .footer::before { display: none; }
   .footer-top { grid-template-columns: minmax(0, 1fr) auto; }
   .footer-about { grid-column: 1 / -1; }
-  .header-name { max-width: 9.5em; font-size: 17px; line-height: 1.2; white-space: normal; }
   .tags { gap: clamp(6px, 4vw - 6.5px, 12px); font-size: 12px; letter-spacing: 0.05em; }
   .section::before { width: var(--frame); background: linear-gradient(var(--line), var(--line)) 50% / 100% 1px no-repeat; }
 }

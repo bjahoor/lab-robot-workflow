@@ -18,10 +18,10 @@ export function Part({ box, ...mesh }: ThreeElements["mesh"] & { box?: [number, 
 const points = (list: Point[]) => list.map(([x, y]) => new Vector2(x, y))
 
 /** A flat outline, with an optional window cut out, pulled out to a thickness. */
-export function extrude(outline: Point[] | Shape, depth: number, window?: Point[]) {
+export function extrude(outline: Point[] | Shape, depth: number, window?: Point[], curveSegments = 9) {
   const shape = outline instanceof Shape ? outline : new Shape(points(outline))
   if (window) shape.holes.push(new Path(points(window)))
-  return new ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 9 })
+  return new ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments })
 }
 
 export function roundRect(w: number, h: number, r: number) {
@@ -34,10 +34,10 @@ export function roundRect(w: number, h: number, r: number) {
 }
 
 /** A flat plate lying on the bench, with round holes. */
-export function plate(w: number, d: number, thickness: number, holes: Point[] = [], radius = 0) {
+export function plate(w: number, d: number, thickness: number, holes: Point[] = [], radius = 0, curveSegments = 9) {
   const shape = roundRect(w, d, 0.5)
   for (const [x, z] of holes) shape.holes.push(new Path().absarc(x, -z, radius, 0, Math.PI * 2, true) as Path)
-  return extrude(shape, thickness).rotateX(-Math.PI / 2)
+  return extrude(shape, thickness, undefined, curveSegments).rotateX(-Math.PI / 2)
 }
 
 /** A round shape, spun from its side profile. */
