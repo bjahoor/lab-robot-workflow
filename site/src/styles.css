@@ -468,7 +468,7 @@ main::before,
 .stage-track { position: absolute; right: 0; bottom: 0; left: 0; height: 2px; background: var(--line); }
 .stage-track span { display: block; height: 100%; background: var(--orange); transform-origin: 0; scale: 0 1; }
 
-/* Breakdown */
+/* Skills */
 
 .with-aside { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 16px 40px; }
 .section .with-aside h2 + .intro { margin-top: 0; }
@@ -515,18 +515,20 @@ main::before,
   border: 1px solid var(--line);
   border-radius: 3px;
   background: var(--ground);
+  display: flex;
+  flex-direction: column;
   cursor: pointer;
   transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
   transition-property: background-color, scale, box-shadow;
 }
 /* The running box floats. It grows into the gaps, so it covers nothing. */
 .skills [aria-current] { z-index: 1; background: var(--panel); scale: 1.04; box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 14%); }
-.skill-picture { position: relative; aspect-ratio: 3 / 3.9; width: 100%; max-height: calc(100svh - var(--header) - 30.5rem); }
+.skill-picture { position: relative; aspect-ratio: 3 / 3.9; width: 100%; max-height: calc(100svh - var(--header) - 37rem); }
 .skill-picture canvas { display: block; width: 100%; height: 100%; }
 .hidden-scene { position: absolute; top: 0; left: 0; width: calc((100% - 5 * var(--gap)) / 6 - 2px); visibility: hidden; pointer-events: none; }
 .skill-track { display: block; height: 2px; background: var(--line); }
 .skill-track span { display: block; height: 100%; background: var(--orange); transform-origin: 0; scale: 0 1; }
-.skill-text { display: grid; gap: 9px; padding: 12px 12px 14px; }
+.skill-text { display: grid; flex: 1; align-content: start; gap: 9px; padding: 12px 12px 14px; }
 .skill-text h3 { display: flex; gap: 7px; font-size: 17px; line-height: 1.2; letter-spacing: -0.01em; }
 .skill-text h3 span { color: var(--text-3); }
 .skill-text button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
@@ -538,6 +540,123 @@ main::before,
 [data-done="true"] .skill-check { color: var(--text); }
 [data-done="true"] .skill-check svg { fill: var(--ink); stroke: var(--ink); }
 [data-done="true"] .skill-check path { stroke-dashoffset: 0; opacity: 1; }
+
+/* The way into each skill, and the line that says so. */
+.plus { position: relative; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); transition: background-color 0.2s var(--ease); }
+.plus::before, .plus::after { content: ""; position: absolute; inset: 12px 8px; background: var(--ground); }
+.plus::after { rotate: 90deg; }
+.skill-more { display: flex; align-items: center; justify-content: space-between; margin-inline: 12px; padding-block: 9px 11px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 500; line-height: 1.5; }
+.skills-ask {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 34px;
+  padding-top: 30px;
+  border-top: 1px solid var(--line);
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+.skills-ask .plus { background: var(--orange); }
+.skills-ask .plus::before, .skills-ask .plus::after { background: var(--ink); }
+.skills-ask mark {
+  margin-inline: 0.02em;
+  padding: 0.24em 0.28em;
+  border-radius: 3px;
+  background: linear-gradient(var(--mark), var(--mark)) 0 / 0 100% no-repeat;
+  color: inherit;
+  white-space: nowrap;
+  transition: background-size 0.5s var(--ease);
+}
+.skills-ask mark:nth-of-type(2) { transition-delay: 0.35s; }
+.skills-ask mark:nth-of-type(3) { transition-delay: 0.7s; }
+.skills-ask.seen mark { background-size: 100% 100%; }
+
+/* Skill pop-up. The arrows share a row with the box, so they always sit right beside it. */
+
+.popup {
+  --gap: 16px;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 16px 12px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow: hidden;
+}
+.popup[open] { display: grid; grid-template: minmax(0, 1fr) / 48px minmax(0, 62.5rem) 48px; place-content: stretch center; align-items: center; column-gap: var(--gap); }
+.popup::backdrop { background: rgb(29 31 38 / 72%); }
+.popup b { font-weight: 500; }
+.popup p { text-wrap: pretty; }
+.popup .small { color: var(--text-2); font-size: 15px; }
+.popup button { cursor: pointer; }
+.popup :is(.popup-arrow, .popup-head button) { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; }
+.popup :is(.popup-arrow, .popup-head button) svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.popup .popup-arrow { background: var(--ground); color: var(--ink); transition: background-color 0.2s var(--ease); }
+.popup .popup-arrow:focus-visible { outline: 3px solid var(--orange); }
+.popup-arrow.back { grid-area: 1 / 1; }
+.popup-arrow.next { grid-area: 1 / 3; }
+.popup .popup-arrow[aria-disabled="true"] { opacity: 0.3; cursor: default; }
+.popup-sheet {
+  grid-area: 1 / 2;
+  max-height: calc(100dvh - 32px);
+  border-radius: 3px;
+  background: var(--ground);
+  box-shadow: 0 2rem 6rem rgb(0 0 0 / 40%);
+  overflow: auto;
+  overscroll-behavior: contain;
+  animation: popup-rise 0.35s var(--ease);
+}
+.popup-head { position: sticky; z-index: 2; top: 0; display: flex; align-items: center; gap: 10px; padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--ground); }
+.popup-head h2 { flex: 1; font-size: clamp(22px, 3vw, 34px); line-height: 1.1; letter-spacing: -0.015em; }
+.popup-head h2 span { color: var(--text-3); }
+.popup .popup-head button { width: 44px; height: 44px; margin-right: -10px; background: none; color: inherit; transition: color 0.2s var(--ease); }
+/* All versions share one cell, so the box is as tall as the tallest and nothing moves between skills. */
+.popup-versions { display: grid; }
+.popup-body { display: grid; grid-area: 1 / 1; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-content: start; align-items: start; gap: 16px 28px; padding: 20px 24px 24px; }
+.popup-body.holder { visibility: hidden; }
+.popup-route { display: flex; flex-wrap: wrap; grid-column: 1 / -1; align-items: center; gap: 8px 16px; }
+.switch { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 3px; overflow: hidden; }
+.switch button { min-height: 44px; padding: 0 16px; border: 0; background: none; color: inherit; font: inherit; font-weight: 500; transition: background-color 0.2s var(--ease), color 0.2s var(--ease); }
+.switch [aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+.switch .learned[aria-pressed="true"] { background: var(--orange); color: var(--ink); }
+.switch button:focus-visible { outline-offset: -4px; }
+
+.popup-stage { border: 1px solid var(--line); border-radius: 3px; background: var(--panel); overflow: hidden; }
+.popup-stage canvas { display: block; width: 100%; aspect-ratio: 1.22; max-height: clamp(200px, 100dvh - 342px, 320px); }
+/* Each step says who is in control: a script, or the policy in orange. */
+.popup-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; border-top: 1px solid var(--line); background: var(--line); }
+.popup-steps button { position: relative; display: grid; align-content: start; gap: 5px; min-height: 64px; padding: 12px 10px 10px; border: 0; background: var(--panel); color: var(--text-3); font: inherit; font-size: 14px; line-height: 1.3; text-align: left; transition: color 0.25s var(--ease), background-color 0.25s var(--ease); }
+.popup-steps button:focus-visible { z-index: 1; outline-offset: -3px; }
+.popup-steps [data-on] { color: var(--ink); font-weight: 500; }
+.popup-steps i { position: absolute; inset: 0 0 auto; height: 3px; background: var(--ink); transform-origin: 0; scale: 0 1; }
+.popup-steps em { justify-self: start; padding: 1px 6px; border: 1px solid var(--line-strong); border-radius: 3px; color: var(--ink); font-size: 12px; font-style: normal; font-weight: 500; line-height: 1.35; }
+.popup-steps b { margin-right: 1px; color: var(--text-3); }
+.popup-steps .by-policy i { background: var(--orange); }
+.popup-steps .by-policy em { border-color: var(--orange); background: var(--orange); }
+
+.popup-facts { display: grid; }
+.popup-facts section { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 18px; padding-block: 14px; border-top: 1px solid var(--line); }
+.popup-facts section:first-child { padding-top: 0; border: 0; }
+.popup-facts h3 { margin-bottom: 5px; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em; }
+.popup-facts .small { margin-top: 4px; }
+.figure { display: block; width: 100%; border: 1px solid var(--line); border-radius: 3px; background: var(--panel); }
+.figure text { fill: var(--ink); font-size: 10px; font-weight: 500; }
+.figure-demo { fill: none; stroke: var(--ink); stroke-width: 1.3; opacity: 0.2; }
+.figure-way { fill: none; stroke: var(--orange); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.figure-way.dotted { stroke-dasharray: 1 7; }
+.figure-demo, .figure-item { animation: figure-appear 0.6s both; }
+.figure-runs { animation: figure-fill 1.4s steps(20) both; }
+.figure-miss { animation: figure-appear 0.4s 1.5s both; }
+@keyframes popup-rise { from { opacity: 0; translate: 0 18px; } }
+@keyframes figure-appear { from { opacity: 0; } }
+@keyframes figure-fill { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 
 /* Record */
 
@@ -814,6 +933,10 @@ main::before,
   .pills button:not([aria-pressed="true"]):hover { border-color: var(--text-4); color: var(--ink); }
   .side-nav button:hover { color: var(--ink); }
   .footer a:hover { color: var(--orange); }
+  .skills li:hover .plus { background: var(--orange); }
+  .popup .popup-arrow:not([aria-disabled="true"]):hover { background: var(--orange); }
+  .popup .popup-head button:hover { color: var(--orange); }
+  .popup-steps button:hover { background: #fff; }
 }
 
 /* Smaller screens */
@@ -828,6 +951,15 @@ main::before,
   .skill-text { padding-inline: 8px; }
   .skill-text h3 { gap: 5px; font-size: 16px; }
   .skill-text .method { padding-inline: 6px; }
+}
+@media (width > 56.25rem) and (47rem < height <= 55rem) {
+  #skills .section-head { margin-bottom: 22px; }
+  .skills-flow { height: 38px; }
+  .skills-flow.below { height: 80px; }
+  .flow-back { bottom: 45px; }
+  .flow-on { bottom: 11px; }
+  .skills-ask { margin-top: 22px; padding-top: 22px; font-size: 18px; }
+  .skill-picture { max-height: calc(100svh - var(--header) - 33.25rem); }
 }
 /* Laptops with little height: everything in a section should still fit on one screen. */
 @media (width > 56.25rem) and (height <= 47rem) {
@@ -844,11 +976,32 @@ main::before,
   .stage-list .card-text { line-height: 1.4; }
   .with-aside { display: grid; gap: 8px 40px; margin-bottom: 16px; }
   .with-aside h2 { max-width: none; }
-  .skill-picture { max-height: max(5.5rem, 100svh - var(--header) - 24rem); }
+  .skill-picture { max-height: max(5rem, 100svh - var(--header) - 27.75rem); }
+  .skill-more { position: absolute; top: 8px; right: 8px; margin: 0; padding: 0; border: 0; font-size: 0; }
+  .skills-ask { margin-top: 16px; padding-top: 18px; font-size: 17px; }
   .skills-flow { height: 36px; }
   .skills-flow.below { height: 78px; }
   .flow-back { bottom: 44px; }
   .flow-on { bottom: 11px; }
+  .popup-head { padding-block: 5px; }
+  .popup-head h2 { font-size: 26px; }
+  .popup-body { gap: 12px 28px; padding: 12px 24px 16px; }
+  .popup-stage canvas { max-height: clamp(200px, 100dvh - 306px, 320px); }
+  .popup-steps button { min-height: 54px; padding-block: 9px 7px; font-size: 13px; }
+  .popup-facts section { grid-template-columns: 140px minmax(0, 1fr); padding-block: 9px; }
+  .popup-facts h3 { margin-bottom: 2px; font-size: 18px; }
+  .popup-facts p { font-size: 15px; line-height: 1.38; }
+  .popup-facts .small { margin-top: 2px; font-size: 14px; }
+}
+/* The text in the skill boxes takes more lines here. */
+@media (56.25rem < width <= 66rem) and (height <= 47rem) {
+  .skill-picture { max-height: max(5rem, 100svh - var(--header) - 28.5rem); }
+  .skill-text { gap: 6px; padding-block: 8px 9px; }
+  .skills-flow { height: 32px; }
+  .skills-flow.below { height: 62px; }
+  .flow-back { bottom: 36px; }
+  .flow-on { bottom: 9px; }
+  .skills-ask { margin-top: 8px; padding-top: 14px; font-size: 16px; }
 }
 @media (width > 56.25rem) and (height <= 35rem) {
   .section-head { margin-bottom: 14px; }
@@ -866,10 +1019,11 @@ main::before,
   .skills-flow.below { height: 62px; }
   .flow-back { bottom: 36px; }
   .flow-on { bottom: 9px; }
-}
-/* The text in the skill boxes takes more lines here. */
-@media (56.25rem < width <= 66rem) and (height <= 47rem) {
-  .skill-picture { max-height: max(5.5rem, 100svh - var(--header) - 28.75rem); }
+  #skills h2 { font-size: 30px; }
+  .skill-picture { max-height: max(4.5rem, 100svh - var(--header) - 22.25rem); }
+  .skills-ask { gap: 11px; margin-top: 8px; padding-top: 10px; font-size: 15px; line-height: 1.35; }
+  .skills-ask .plus { width: 20px; height: 20px; }
+  .skills-ask .plus::before, .skills-ask .plus::after { inset: 9px 6px; }
 }
 @media (width <= 56.25rem) {
   .opening-grid, .stages, .split, .dot-cards, .number-cards, .points .content { grid-template-columns: minmax(0, 1fr); }
@@ -881,23 +1035,38 @@ main::before,
   .skills ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hidden-scene { width: calc((100% - var(--gap)) / 2 - 2px); }
   .skill-picture { aspect-ratio: 1; max-height: none; }
+  .popup { padding: 16px; }
+  .popup[open] { grid-template: minmax(0, 1fr) 48px / 1fr 1fr; place-content: stretch; gap: var(--gap); }
+  .popup-sheet { grid-area: 1 / 1 / 2 / 3; height: 100%; max-height: 100%; }
+  .popup-arrow.back { grid-area: 2 / 1; }
+  .popup-arrow.next { grid-area: 2 / 2; justify-self: end; }
+  .popup-body { grid-template-columns: minmax(0, 1fr); }
+  .popup-body.holder { display: none; }
+  .popup-stage canvas { max-height: 46dvh; }
   .dot-cards article + article { border-top: 1px solid var(--line); border-left: 0; }
   .swatches { grid-template-columns: repeat(2, 1fr); }
   .points-count { display: none; }
 }
 @media (width <= 47.5rem) {
   .type-list > div { grid-template-columns: minmax(0, 1fr); }
+  .skills-ask { align-items: start; }
+  .skills-ask .plus { margin-top: 5px; }
+  .skills-ask span { line-height: 1.95; }
 }
 @media (width <= 35rem) {
   main::before, .header::before, .footer::before { display: none; }
   .footer-top { grid-template-columns: minmax(0, 1fr) auto; }
   .footer-about { grid-column: 1 / -1; }
   .tags { gap: clamp(6px, 4vw - 6.5px, 12px); font-size: 12px; letter-spacing: 0.05em; }
+  .popup-head { padding: 10px 20px; }
+  .popup-steps { grid-template-columns: 1fr 1fr; }
+  .popup-facts section { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; }
   .section::before { width: var(--frame); background: linear-gradient(var(--line), var(--line)) 50% / 100% 1px no-repeat; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, ::before, ::after { transition: none !important; }
+  .popup * { animation: none !important; }
   .caret { display: none; }
 }

@@ -73,6 +73,7 @@ export const materials = {
   listed: new MeshLambertMaterial({ color: ORANGE, emissive: ORANGE, emissiveIntensity: 0.45 }),
   ring: new MeshBasicMaterial({ color: ORANGE, polygonOffset: true, polygonOffsetFactor: -2 }),
   glass: rim({ color: "#6d8496", glow: 0.55, middle: 0.07, edge: 0.75, power: 1.6 }),
+  vial: rim({ color: "#dfe9f0", edgeColor: "#a9c0d0", glow: 0.5, middle: 0.13, edge: 0.95, power: 1.3 }),
   hand: rim({ color: "#dfe8f0", edgeColor: "#5f7386", glow: 0.3, middle: 0.66, edge: 0.96, power: 2.3, wrist: true }),
   handDepth: hidden(),
 }

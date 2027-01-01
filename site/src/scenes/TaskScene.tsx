@@ -2,7 +2,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { Suspense, use, useEffect, useRef, useState, type Ref } from "react"
 import { MathUtils, Object3D, PerspectiveCamera, PlaneGeometry, Vector3, type Group } from "three"
 import { setLoaded } from "../loading"
-import { prepare, useThirtyFrames } from "./frames"
+import { prepare, usePace, useSteadyFrames } from "./frames"
 import { Clipboard, type ClipboardHandle } from "./lab/Clipboard"
 import { grips, Hand, pressing, type HandHandle } from "./lab/Hand"
 import { Machine } from "./lab/Machine"
@@ -228,13 +228,14 @@ type Ready = { ready: boolean; onReady: () => void }
 /** The task done by hand on one bench. The camera glides from stage to stage. */
 export default function TaskScene(props: Props) {
   const [ready, setReady] = useState(false)
+  const { dpr, frameloop } = usePace({ ...props, ready })
   useEffect(() => setLoaded("task", 0.3), [])
   return (
     <Canvas
       flat
       shadows="percentage"
-      dpr={[1, 2]}
-      frameloop={props.running && ready ? "demand" : "never"}
+      dpr={dpr}
+      frameloop={frameloop}
       camera={{ near: 1, far: 900 }}
       style={{ pointerEvents: "none" }}
     >
@@ -264,7 +265,7 @@ function Bench({ stage, running, still, loop, onProgress, onDone, onPlace, ready
   }
   const clock = useRef({ stage, t: 0, view: stage })
   const { gl, scene, camera, advance, invalidate } = useThree()
-  useThirtyFrames(running && ready && !still)
+  useSteadyFrames(running && ready && !still)
   useEffect(() => {
     setLoaded("task", 0.5)
     prepare(gl, scene, camera).then(() => advance(0)).finally(() => {

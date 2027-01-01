@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 
-const laptops = [[1440, 900], [1366, 607], [1280, 680], [1093, 480]]
+const laptops = [[1440, 900], [1366, 607], [1280, 680], [1000, 600], [1093, 480]]
 const others = [[1920, 945], [768, 1024], [390, 800]]
 
 const open = async (page: Page, [width, height]: number[]) => {
@@ -90,17 +90,89 @@ test("the 3D scenes show, and the skills play one after another", async ({ page 
   await loaded(page)
   await page.locator("#task").scrollIntoViewIfNeeded()
   await expect(page.locator("#task canvas").first()).toBeVisible()
-  await page.locator("#breakdown").scrollIntoViewIfNeeded()
-  const playing = page.locator("#breakdown [aria-current] h3")
+  await page.locator("#skills").scrollIntoViewIfNeeded()
+  const playing = page.locator("#skills [aria-current] h3")
   await expect(playing).toContainText("Change the tool", { timeout: 20_000 })
   await expect(playing).toContainText("Change the tip", { timeout: 20_000 })
-  await expect(page.locator("#breakdown li").first()).toHaveAttribute("data-done", "true")
+  await expect(page.locator("#skills li").first()).toHaveAttribute("data-done", "true")
+})
+
+/** Opens the first skill. */
+const openSkill = async (page: Page, size: number[]) => {
+  await open(page, size)
+  await loaded(page)
+  await page.locator("#skills li button").first().click()
+  // Waits until it has risen into place.
+  await page.locator(".popup-sheet").evaluate((sheet) => Promise.all(sheet.getAnimations().map(({ finished }) => finished)))
+}
+
+for (const size of [...laptops, ...others]) {
+  test(`the skill pop-up stays in place at ${size.join("x")}`, async ({ page }) => {
+    test.slow()
+    await openSkill(page, size)
+    const places = new Set<string>(), titles: string[] = []
+    // One more click than there are skills, because the last one must not go around.
+    for (let i = 0; i < 7; i++) {
+      const { box, back, next, hidden } = await page.evaluate(() => {
+        const sheet = document.querySelector(".popup-sheet")!
+        const [box, back, next] = [".popup-sheet", ".popup-arrow.back", ".popup-arrow.next"].map((name) => {
+          const { left, right, top, bottom } = document.querySelector<HTMLElement>(name)!.getBoundingClientRect()
+          return { left, right, top, bottom }
+        })
+        return { box, back, next, hidden: sheet.scrollHeight - sheet.clientHeight }
+      })
+      places.add(JSON.stringify([box, back, next]))
+      titles.push((await page.locator("#popup-title").textContent())!)
+      // Beside the box on computers, and below it on smaller screens, just as far on both sides.
+      if (size[0] > 900) {
+        expect(box.left - back.right).toBeCloseTo(next.left - box.right, 0)
+        expect(box.left - back.right).toBeGreaterThan(0)
+      } else {
+        expect(back.top).toBeGreaterThan(box.bottom)
+        expect(back.left - box.left).toBeCloseTo(box.right - next.right, 0)
+      }
+      if (size[0] > 1000 && size[1] > 600) expect(hidden).toBeLessThanOrEqual(1)
+      await page.locator(".popup-arrow.next").click({ force: true })
+    }
+    expect(places.size).toBe(1)
+    expect(new Set(titles).size).toBe(6)
+    expect(titles[6]).toBe(titles[5])
+  })
+}
+
+test("the skill pop-up opens, switches and closes", async ({ page }) => {
+  test.slow()
+  await openSkill(page, [1280, 680])
+  const shown = page.locator(".popup-body:not(.holder)")
+  await expect(shown.getByText("Policy", { exact: true })).toHaveCount(0)
+  await shown.getByRole("button", { name: "Learned" }).click()
+  await expect(shown.getByText("Policy", { exact: true })).toHaveCount(1)
+  if (await canDraw3D(page)) await expect(shown.locator(".popup-steps [data-on]")).toHaveCount(1)
+  await page.keyboard.press("ArrowRight")
+  await expect(page.locator("#popup-title")).toContainText("Change the tool")
+
+  // The page behind stays where it was.
+  const before = await page.evaluate(() => scrollY)
+  await page.mouse.move(20, 300)
+  await page.mouse.wheel(0, 600)
+  await page.waitForTimeout(500)
+  expect(await page.evaluate(() => scrollY)).toBe(before)
+
+  await page.keyboard.press("Escape")
+  await expect(page.locator(".popup")).toHaveCount(0)
+  await page.locator("#skills li button").last().click()
+  await page.mouse.click(5, 300)
+  await expect(page.locator(".popup")).toHaveCount(0)
 })
 
 test("nothing plays with reduced motion on", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
   await open(page, [1280, 680])
-  await page.locator("#breakdown").scrollIntoViewIfNeeded()
-  await expect(page.locator("#breakdown li")).toHaveCount(6)
-  await expect(page.locator("#breakdown [aria-current]")).toHaveCount(0)
+  await page.locator("#skills").scrollIntoViewIfNeeded()
+  await expect(page.locator("#skills li")).toHaveCount(6)
+  await expect(page.locator("#skills [aria-current]")).toHaveCount(0)
+  await loaded(page)
+  await page.locator("#skills li button").first().click()
+  await expect(page.locator(".popup-sheet")).toBeVisible()
+  await expect(page.locator(".popup animateMotion")).toHaveCount(0)
 })

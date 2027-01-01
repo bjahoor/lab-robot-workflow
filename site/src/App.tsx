@@ -2,7 +2,6 @@ import { Theme } from "@astryxdesign/core/theme"
 import { LazyMotion, MotionConfig, domAnimation } from "motion/react"
 import { Footer } from "./components/Footer"
 import { Header } from "./components/Header"
-import { Breakdown } from "./sections/Breakdown"
 import { Chaining } from "./sections/Chaining"
 import { Decisions } from "./sections/Decisions"
 import { Example } from "./sections/Example"
@@ -17,7 +16,6 @@ import { useSmoothScroll } from "./useSmoothScroll"
 
 const links = [
   { id: "task", label: "Task" },
-  { id: "breakdown", label: "Breakdown" },
   { id: "skills", label: "Skills" },
   { id: "chaining", label: "Chaining" },
   { id: "perception", label: "Perception" },
@@ -38,7 +36,6 @@ export function App() {
           <main id="main">
             <Opening />
             <Task />
-            <Breakdown />
             <Skills />
             <Chaining />
             <Perception />

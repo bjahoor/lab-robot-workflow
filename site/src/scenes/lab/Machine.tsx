@@ -23,7 +23,9 @@ export function Machine(props: ThreeElements["group"]) {
       <Part material={m.casing} box={[36, 8.6, DEPTH]} position={[0, 4.3, 0]} />
       <Part material={m.tray} box={[25.6, 0.5, DEPTH - 3]} position={[3.2, 8.7, 0.6]} />
       <Part material={m.tray} box={[0.6, 0.9, DEPTH - 6]} position={[3.2, 9.2, 0]} />
-      <Part material={m.casing} box={[36, 1.2, 0.8]} position={[0, 9.1, FRONT - 0.4]} />
+      <Part material={m.casing} box={[36, 1.1, 0.8]} position={[0, 9.1, FRONT - 0.4]} />
+      <Part material={m.casing} box={[1.5, 2.6, 2.4]} position={[17.25, 9.8, FRONT - 1.2]} />
+      <Part material={m.casing} box={[5, 2.6, 2.4]} position={[-15.5, 9.8, FRONT - 1.2]} />
 
       {/* Tower, side wall, back and top */}
       <Part material={m.dark} box={[7.6, 52, DEPTH - 10]} position={[-14.2, 34.6, -5]} />
