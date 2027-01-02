@@ -1,8 +1,8 @@
 import type { ThreeElements } from "@react-three/fiber"
-import { useImperativeHandle, useRef, type Ref } from "react"
-import { CylinderGeometry, type Group, type Mesh } from "three"
+import type { Ref } from "react"
+import { CylinderGeometry, type Group } from "three"
 import { materials as m } from "./materials"
-import { lathe, Part, plate } from "./Part"
+import { Part, plate } from "./Part"
 import { fromSide } from "./RackHandle"
 
 type GroupProps<Handle> = Omit<ThreeElements["group"], "ref"> & { ref?: Ref<Handle> }
@@ -24,10 +24,8 @@ export function ToolHead({ ref, ...props }: GroupProps<Group>) {
   )
 }
 
-// Both tools are kept plain on purpose. The Hardware section shows what I'd really use.
-
-/** Where the head locks onto each tool, measured from the tool's origin: how far up, and how far back. */
-export const HOOK_TOP = 21, HOOK_BACK = 6.4, LIQUID_TOP = 33.6
+/** Where the head locks onto the hook, measured from its origin: how far up, and how far back. */
+export const HOOK_TOP = 21, HOOK_BACK = 6.4
 
 /** Drawn from the side, as [out from the rack, up]. It goes under the handle, turns up behind it, and runs up to the head. */
 const hook = fromSide([
@@ -41,44 +39,6 @@ export function HookTool({ ref, ...props }: GroupProps<Group>) {
     <group ref={ref} {...props}>
       <Part material={m.holder} geometry={hook} />
       <Part material={m.pale} geometry={collar} position={[0, HOOK_TOP - 1.2, HOOK_BACK]} />
-    </group>
-  )
-}
-
-export type LiquidToolHandle = {
-  group: Group
-  /** `full` is the liquid in the tip, from 0 to 1. */
-  set: (full: number, hasTip?: boolean) => void
-}
-
-const tip = lathe([[0.09, 0], [0.15, 0.5], [0.36, 6], [0.56, 11.6], [0.66, 12.4], [0.7, 15]], 20)
-const liquid = lathe([[0, 0], [0.08, 0.03], [0.13, 0.6], [0.34, 6], [0.5, 10.6], [0, 10.62]], 16)
-const rod = lathe([[0, 13.6], [0.56, 13.6], [0.6, 16.4], [1.3, 18], [1.3, LIQUID_TOP - 1.2]])
-
-/** A loose tip, 150 mm long, standing on its point. */
-export function Tip(props: ThreeElements["mesh"]) {
-  return <Part material={m.glass} geometry={tip} {...props} />
-}
-
-/** The liquid tool: a plain rod that holds a tip. Its position is the point of the tip. */
-export function LiquidTool({ ref, ...props }: GroupProps<LiquidToolHandle>) {
-  const group = useRef<Group>(null!), end = useRef<Group>(null!), drop = useRef<Mesh>(null!)
-  useImperativeHandle(ref, () => ({
-    group: group.current,
-    set(full, hasTip = true) {
-      end.current.visible = hasTip
-      drop.current.visible = full > 0.01
-      drop.current.scale.y = Math.max(0.01, full)
-    },
-  }), [])
-  return (
-    <group ref={group} {...props}>
-      <group ref={end}>
-        <Tip />
-        <mesh ref={drop} material={m.listed} geometry={liquid} visible={false} />
-      </group>
-      <Part material={m.holder} geometry={rod} />
-      <Part material={m.pale} geometry={collar} position-y={LIQUID_TOP - 1.2} />
     </group>
   )
 }

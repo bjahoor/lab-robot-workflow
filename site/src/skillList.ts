@@ -56,15 +56,15 @@ export const skills: Skill[] = [
     },
   },
   {
-    title: "Get a clean tip",
-    check: "Clean tip is on",
-    ready: "A clean tip is on and secure.",
-    never: "a used tip in a new sample",
-    steps: [["Move over the bin", 0.13], ["Drop the old tip", 0.3], ["Pick up a clean one", 0.75], ["Move to the tube", 1]],
-    why: "Every tip’s spot is known, so there’s nothing to learn.",
+    title: "Get a clean syringe",
+    check: "Clean syringe is on",
+    ready: "A clean syringe is clipped in.",
+    never: "a used syringe in a new sample",
+    steps: [["Move over the bin", 0.13], ["Drop the old syringe", 0.3], ["Pick up a clean one", 0.75], ["Move to the tube", 1]],
+    why: "Every syringe’s spot is known, so there’s nothing to learn.",
     scripted: {
-      build: "Count through the clean tips, one per tube.",
-      data: "Measured positions of the clean tips and the bin.",
+      build: "Count through the clean syringes, one per tube.",
+      data: "Measured positions of the clean syringes and the bin.",
     },
   },
   {
@@ -72,7 +72,7 @@ export const skills: Skill[] = [
     check: "Right amount is drawn",
     ready: "The right amount is drawn, with no air.",
     never: "touching the glass hard, or mixing samples",
-    steps: [["Move above the tube", 0.2], ["Guide the tip in", 0.46], ["Draw as it drops", 0.74], ["Lift straight out", 1]],
+    steps: [["Move above the tube", 0.2], ["Guide the needle in", 0.46], ["Draw as it drops", 0.74], ["Lift straight out", 1]],
     scripted: {
       build: "Go straight down the middle of the tube.",
       note: "The tubes stand close to straight, so a straight path works.",
@@ -81,9 +81,9 @@ export const skills: Skill[] = [
     learned: {
       why: "Tubes lean and liquid levels differ, so no two are the same.",
       policySteps: [1],
-      build: "The policy guides the tip in. If the tube leans, it adjusts to follow it.",
+      build: "The policy guides the needle in. If the tube leans, it adjusts to follow it.",
       starts: "just above the chosen tube",
-      ends: "the tip is just under the liquid",
+      ends: "the needle is just under the liquid",
       data: "100–500 demos, with different tubes, tilts and liquid levels.",
     },
   },
@@ -92,7 +92,7 @@ export const skills: Skill[] = [
     check: "Right amount in the right vial",
     ready: "The right amount is in the right vial.",
     never: "the wrong vial",
-    steps: [["Move above the vial", 0.28], ["Lower the tip", 0.43], ["Let the liquid out", 0.76], ["Lift clear", 1]],
+    steps: [["Move above the vial", 0.28], ["Lower the needle", 0.43], ["Let the liquid out", 0.76], ["Lift clear", 1]],
     why: "Every vial’s spot is known, so there’s nothing to learn.",
     scripted: {
       build: "Go to the vial’s fixed spot, because the rack always sits the same way.",

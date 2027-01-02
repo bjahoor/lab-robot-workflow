@@ -67,8 +67,9 @@ const benches: Record<number, ReactNode> = {
   ),
   2: (
     <>
-      <path d="M24 62h44l-4 42H28z" fill={INK} /><Box x={98} y={76} w={66} h={28} />
-      {[2, 3, 4, 5].map((i) => <path key={i} d={`M${104 + i * 10} 76l2-10h4l2 10z`} fill={i === 2 ? ORANGE : "#fff"} stroke={INK} />)}
+      <path d="M24 62h44l-4 42H28z" fill={INK} />
+      <Box x={102} y={60} w={74} h={4} />{[104, 170].map((x) => <Box key={x} x={x} y={64} w={4} h={40} />)}
+      {[126, 139, 152, 164].map((x, i) => <g key={x}><path d={`M${x} 78v18`} stroke={INK} strokeWidth="1.5" /><Box x={x - 3.5} y={54} w={7} h={25} fill={i ? "#8b8d95" : ORANGE} /></g>)}
     </>
   ),
   4: (
@@ -85,7 +86,7 @@ const benches: Record<number, ReactNode> = {
 const routes: Record<number, Point[]> = {
   0: [[60, 80], [60, 74], [150, 74]],
   1: [[50, 24], [50, 60], [50, 24], [140, 24], [140, 40]],
-  2: [[46, 24], [46, 52], [46, 24], [126, 24], [126, 58]],
+  2: [[46, 24], [46, 52], [46, 24], [126, 24], [126, 50]],
   4: [[22, 24], [113, 24], [113, 58]],
   5: [[56, 80], [150, 80]],
 }
@@ -114,7 +115,7 @@ function Policy({ lead, demos, way, from, seconds }: { lead: string; demos: stri
 export function BuildFigure({ skill, learned }: { skill: number; learned: boolean }) {
   if (skill === DRAWS && learned) {
     return (
-      <Figure label="The script moves above the tube, then the policy guides the tip into it as it leans">
+      <Figure label="The script moves above the tube, then the policy guides the needle into it as it leans">
         <Tube tilt={20} />
         <Policy
           lead="M22 12H112"
@@ -168,7 +169,7 @@ const along = (count: number, place: (i: number) => Point) => Array.from({ lengt
 const maps: Point[][] = [
   [[44, 40], [138, 74]],
   [[56, 52], [134, 52]],
-  [[46, 52], ...along(24, (i): Point => [96 + (i % 6) * 13, 34 + Math.floor(i / 6) * 13])],
+  [[46, 58], ...along(4, (i): Point => [92 + i * 20, 58])],
   along(5, (i) => [36 + i * 29, 58]),
   along(4, (i) => [42 + i * 35, 58]),
   [[44, 74], [142, 40]],

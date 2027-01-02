@@ -3,8 +3,9 @@ import { CylinderGeometry, MathUtils, Vector3, type Group, type Mesh } from "thr
 import { Machine } from "./lab/Machine"
 import { materials } from "./lab/materials"
 import { HANDOFF_Z, SECOND_RACK_X, Shelf, SHELF_Y, VIALS_X } from "./lab/Shelf"
-import { NEXT_TIP, TipBin, TipBox } from "./lab/Tips"
-import { DOCK, HOOK_BACK, HOOK_TOP, HookTool, LIQUID_TOP, LiquidTool, Tip, ToolHead, ToolStand, type LiquidToolHandle } from "./lab/Tools"
+import { Syringe, SYRINGE_COUNT, SYRINGE_GAP, SyringeBin, SyringeRack } from "./lab/Syringe"
+import { PUMP_TOP, SyringePump, type PumpHandle } from "./lab/SyringePump"
+import { DOCK, HOOK_BACK, HOOK_TOP, HookTool, ToolHead, ToolStand } from "./lab/Tools"
 import { leanOf, TubeRack, tubeAt, type Transfer, type TubeRackHandle } from "./lab/TubeRack"
 import { VIAL_DEPTH, VIAL_FLOOR, vialAt, VialTray, type VialTrayHandle } from "./lab/VialTray"
 
@@ -13,7 +14,7 @@ const v = (x: number, y: number, z: number) => new Vector3(x, y, z)
 /** Eased progress of `t` between two moments. */
 const ease = (t: number, from: number, to: number) => MathUtils.smoothstep(t, from, to)
 
-/** Example samples. The first one is being emptied, and this is its last draw, so the tip has to reach the bottom. */
+/** Example samples. The first one is being emptied. */
 const transfers: Transfer[] = [
   { tube: [1, 9], vial: 3, amount: 0.9 },
   { tube: [2, 5], vial: 1, amount: 1 },
@@ -77,82 +78,81 @@ function MoveRack({ ref }: SkillProps) {
   )
 }
 
+/** The pump is tall, so the stand is too. */
+const STAND_HEIGHT = 41
+
 function ChangeTool({ ref }: SkillProps) {
-  const hook = useRef<Group>(null!), liquid = useRef<LiquidToolHandle>(null!), head = useRef<Group>(null!)
-  useLayoutEffect(() => liquid.current.set(0, false), [])
+  const hook = useRef<Group>(null!), pump = useRef<PumpHandle>(null!), head = useRef<Group>(null!)
+  useLayoutEffect(() => pump.current.hold(false), [])
   useImperativeHandle(ref, () => ({
     play(t) {
       const come = (1 - ease(t, 0, 0.2)) * 20, away = ease(t, 0.72, 0.94) * 20
       const lift = ease(t, 0.27, 0.37) - ease(t, 0.53, 0.65)
-      hook.current.position.set(DOCK.hook, DOCK.y - HOOK_TOP, come - HOOK_BACK)
-      liquid.current.group.position.set(DOCK.liquid, DOCK.y - LIQUID_TOP, away)
-      head.current.position.set(lerp(DOCK.hook, DOCK.liquid, ease(t, 0.37, 0.53)), DOCK.y + lift * 7, come + away)
+      hook.current.position.set(DOCK.hook, STAND_HEIGHT - HOOK_TOP, come - HOOK_BACK)
+      pump.current.group.position.set(DOCK.liquid, STAND_HEIGHT - PUMP_TOP, away)
+      head.current.position.set(lerp(DOCK.hook, DOCK.liquid, ease(t, 0.37, 0.53)), STAND_HEIGHT + lift * 7, come + away)
     },
   }), [])
   return (
     <>
-      <ToolStand />
+      <ToolStand height={STAND_HEIGHT} />
       <HookTool ref={hook} />
-      <LiquidTool ref={liquid} />
+      <SyringePump ref={pump} />
       <ToolHead ref={head} />
     </>
   )
 }
 
-const BIN_X = -9, TIPS_X = 7.4, OVER_BIN = 19
-/** How far the tool pushes into a tip to hold it. */
-const PRESS = 1.3
+/** Where the needle is while the tool stands at the bin and at the rack of clean syringes. */
+const BIN_X = -14, FIRST_X = -1, SWAP_Y = 15
+/** How far the tool backs off, so a syringe can leave its clips or come into them. */
+const BACK_OFF = 6.5
 
-function ChangeTip({ ref }: SkillProps) {
-  const tool = useRef<LiquidToolHandle>(null!), head = useRef<Group>(null!), next = useRef<Mesh>(null!), used = useRef<Mesh>(null!)
+function ChangeSyringe({ ref }: SkillProps) {
+  const tool = useRef<PumpHandle>(null!), head = useRef<Group>(null!), used = useRef<Group>(null!), fresh = useRef<Group>(null!)
   useImperativeHandle(ref, () => ({
     play(t) {
-      const { group, set } = tool.current
-      const over = ease(t, 0.3, 0.48), drop = ease(t, 0.14, 0.3), taken = t > 0.71
-      const down = ease(t, 0.49, 0.64), press = ease(t, 0.64, 0.68) - ease(t, 0.71, 0.74), ready = NEXT_TIP.y + PRESS
-      group.position.set(
-        lerp(BIN_X, TIPS_X + NEXT_TIP.x, over),
-        lerp(OVER_BIN, ready, down) - press * PRESS + ease(t, 0.75, 0.95) * (OVER_BIN - ready),
-        over * NEXT_TIP.z,
-      )
-      set(0, taken || t < 0.14)
-      next.current.visible = !taken
-      used.current.visible = t >= 0.14 && t < 0.31
-      used.current.position.y = OVER_BIN - drop * drop * 18
-      lock(head.current, group, LIQUID_TOP)
+      const { group, hold } = tool.current, dropped = t > 0.13, loaded = t > 0.66
+      const back = ease(t, 0.13, 0.25) - ease(t, 0.47, 0.62) + ease(t, 0.7, 0.8), fall = MathUtils.clamp((t - 0.2) / 0.1, 0, 1)
+      group.position.set(lerp(BIN_X, FIRST_X, ease(t, 0.26, 0.46)), SWAP_Y + ease(t, 0.84, 1) * 3, -BACK_OFF * back)
+      hold(!dropped || loaded)
+      used.current.visible = dropped
+      used.current.position.set(BIN_X, SWAP_Y - 14.4 * fall * fall, 0)
+      fresh.current.visible = !loaded
+      lock(head.current, group, PUMP_TOP)
     },
   }), [])
   return (
     <>
-      <TipBin position-x={BIN_X} />
-      <TipBox next={next} position-x={TIPS_X} />
-      <Tip ref={used} position-x={BIN_X} />
-      <LiquidTool ref={tool} />
+      <SyringeBin position-x={BIN_X} />
+      <SyringeRack first={fresh} position-x={FIRST_X + ((SYRINGE_COUNT - 1) / 2) * SYRINGE_GAP} />
+      <group ref={used}><Syringe /></group>
+      <SyringePump ref={tool} />
       <ToolHead ref={head} />
     </>
   )
 }
 
 const TUBE = tubeAt(...transfers[0].tube), lean = leanOf(TUBE)
-/** How full the tube is before and after the last draw. */
-const BEFORE = 0.36, AFTER = 0.03
-/** The tip holds a little less than its full length. */
-const FULL_TIP = 0.96
+/** How full the tube is before and after. The syringe empties it in one go. */
+const BEFORE = 1, AFTER = 0.03
+/** How far the plunger is pulled once the tube is empty. */
+const FULL = 0.9
 
 function DrawLiquid({ ref }: SkillProps) {
-  const rack = useRef<TubeRackHandle>(null!), tool = useRef<LiquidToolHandle>(null!), head = useRef<Group>(null!)
+  const rack = useRef<TubeRackHandle>(null!), tool = useRef<PumpHandle>(null!), head = useRef<Group>(null!)
   useLayoutEffect(() => transfers.forEach((_, i) => { if (i) rack.current.setLevel(i, 1) }), [])
   useImperativeHandle(ref, () => ({
     play(t) {
       const { group, set } = tool.current, drawn = ease(t, 0.46, 0.72), full = lerp(BEFORE, AFTER, drawn)
-      // How far the tip is from the tube's bottom, along the tube. It stays just under the surface as the tube empties.
+      // How far the needle is from the tube's bottom, along the tube. It stays just under the surface as the tube empties.
       const along = lerp(lerp(16.5, full * transfers[0].amount * 10.6 - 0.35, ease(t, 0.22, 0.45)), 16.5, ease(t, 0.76, 0.97))
       const tip = v(0, Math.max(0.35, along), 0).applyQuaternion(lean), seek = 1 - ease(t, 0, 0.19)
       rack.current.setLevel(0, full)
       group.position.set(TUBE[0] + tip.x - seek * 4, 1.3 + tip.y + seek * 1.5, RACK_Z + TUBE[1] + tip.z + seek * 13)
       group.quaternion.identity().slerp(lean, 1 - ease(along, 12.5, 16))
-      set(drawn * FULL_TIP)
-      lock(head.current, group, LIQUID_TOP)
+      set(drawn * FULL)
+      lock(head.current, group, PUMP_TOP)
     },
   }), [])
   return (
@@ -160,18 +160,18 @@ function DrawLiquid({ ref }: SkillProps) {
       <Shelf />
       <SecondRack />
       <TubeRack ref={rack} transfers={transfers} position={[0, ON_SHELF, RACK_Z]} />
-      <LiquidTool ref={tool} />
+      <SyringePump ref={tool} />
       <ToolHead ref={head} />
     </group>
   )
 }
 
 const stream = new CylinderGeometry(0.1, 0.1, 1, 10).translate(0, 0.5, 0)
-/** Tip heights: clear of everything, and just inside a vial. */
+/** Needle heights: clear of everything, and just inside a vial. */
 const CLEAR = 15.6, MOUTH = 8.27
 
 function ReleaseLiquid({ ref }: SkillProps) {
-  const rack = useRef<TubeRackHandle>(null!), vials = useRef<VialTrayHandle>(null!), tool = useRef<LiquidToolHandle>(null!)
+  const rack = useRef<TubeRackHandle>(null!), vials = useRef<VialTrayHandle>(null!), tool = useRef<PumpHandle>(null!)
   const head = useRef<Group>(null!), pour = useRef<Mesh>(null!)
   const [{ vial }, finished] = transfers
   useLayoutEffect(() => {
@@ -182,18 +182,18 @@ function ReleaseLiquid({ ref }: SkillProps) {
   useImperativeHandle(ref, () => ({
     play(t) {
       const { group, set } = tool.current, over = ease(t, 0.04, 0.3), out = ease(t, 0.44, 0.74)
-      const z = VIALS_Z + vialAt(vial), full = lerp(0.5, 0.67, out), surface = ON_SHELF + VIAL_FLOOR + full * VIAL_DEPTH
+      const z = VIALS_Z + vialAt(vial), full = lerp(0, 0.67, out), surface = ON_SHELF + VIAL_FLOOR + full * VIAL_DEPTH
       group.position.set(
         lerp(TUBE[0], VIALS_X, over),
         lerp(CLEAR, MOUTH, ease(t, 0.26, 0.42)) + ease(t, 0.78, 0.97) * (CLEAR - MOUTH),
         lerp(RACK_Z + TUBE[1], z, over),
       )
-      set((1 - out) * FULL_TIP)
+      set((1 - out) * FULL)
       vials.current.setLevel(vial, full)
       pour.current.visible = out > 0.01 && out < 0.99
       pour.current.position.set(VIALS_X, surface, z)
       pour.current.scale.y = Math.max(0.01, group.position.y - surface)
-      lock(head.current, group, LIQUID_TOP)
+      lock(head.current, group, PUMP_TOP)
     },
   }), [vial])
   return (
@@ -203,7 +203,7 @@ function ReleaseLiquid({ ref }: SkillProps) {
       <TubeRack ref={rack} transfers={transfers} position={[0, ON_SHELF, RACK_Z]} />
       <VialTray ref={vials} position={[VIALS_X, ON_SHELF, VIALS_Z]} />
       <mesh ref={pour} material={materials.listed} geometry={stream} />
-      <LiquidTool ref={tool} />
+      <SyringePump ref={tool} />
       <ToolHead ref={head} />
     </group>
   )
@@ -273,9 +273,9 @@ export const skills: SkillScene[] = [
     popup: { target: v(0.5, 24, 0), size: [0, 57], from: v(46, 24, 90) },
   },
   {
-    Skill: ChangeTip, seconds: 2, slowSeconds: 4.5, chained: true, poster: 0.86, reach: 50,
-    box: { target: v(0, 23.5, 0), size: [36, 52], from: v(30, 42, 100) },
-    popup: { target: v(0, 29.5, 0), size: [0, 67], from: v(30, 42, 100) },
+    Skill: ChangeSyringe, seconds: 2, slowSeconds: 4.5, chained: true, poster: 0.86, reach: 50,
+    box: { target: v(-5, 28, 0), size: [38, 62], from: v(30, 42, 100) },
+    popup: { target: v(-1, 32, 0), size: [0, 72], from: v(30, 42, 100) },
   },
   {
     Skill: DrawLiquid, seconds: 2, slowSeconds: 4.5, chained: true, poster: 0.6, reach: 50,

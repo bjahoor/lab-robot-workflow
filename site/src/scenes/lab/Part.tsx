@@ -53,14 +53,20 @@ export function useDrawing<State extends number[]>(width: number, height: number
     texture.colorSpace = SRGBColorSpace
     texture.anisotropy = 4
     const pen = canvas.getContext("2d")!
-    let drawn: string | undefined
+    let drawn: State | undefined
+    const redraw = () => {
+      if (!drawn) return
+      draw(pen, ...drawn)
+      texture.needsUpdate = true
+    }
+    // The graphics card can reset, for example after sleep. That empties the drawing.
+    canvas.addEventListener("contextrestored", redraw)
     return {
       texture,
       show(...state: State) {
-        if (state.join() === drawn) return
-        drawn = state.join()
-        draw(pen, ...state)
-        texture.needsUpdate = true
+        if (state.join() === drawn?.join()) return
+        drawn = state
+        redraw()
       },
     }
   })

@@ -41,7 +41,7 @@ export function OneArm() {
   )
 
   return (
-    <Section id="one-arm" title="One arm is enough" intro="Two arms are faster, and a liquid handler is more precise. This job needs neither." tint>
+    <Section id="one-arm" question="What’s in my pick?" title="One arm is enough" intro="Two arms are faster, and a liquid handler is more precise. This job needs neither." tint>
       <Reveal className="one-arm">
         {list("What I’d buy", 0, MAKE)}
         <div className="frame-box">

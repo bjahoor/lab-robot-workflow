@@ -19,7 +19,7 @@ export function Hardware() {
   useEffect(() => waitFor("hardware", [import("../scenes/ModelScene").then(({ armReady }) => armReady), ...names.map(loadPicture)]), [])
 
   return (
-    <Section id="hardware" title="Three ways I could set it up" intro="The same job each time. What changes is who carries the rack and who pipettes. Click one to walk around it.">
+    <Section id="hardware" question="What does it run on?" title="Three ways I could set it up" intro="The skills come first, because they decide what the hardware must do. Click a setup to walk around it.">
       <Reveal>
         <ul className="setups">
           {setups.map(({ id, name, text, good, bad, labels }, i) => (

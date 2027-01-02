@@ -1,5 +1,6 @@
 import { Theme } from "@astryxdesign/core/theme"
 import { LazyMotion, MotionConfig, domAnimation } from "motion/react"
+import { Band } from "./components/Band"
 import { Footer } from "./components/Footer"
 import { Header } from "./components/Header"
 import { Chaining } from "./sections/Chaining"
@@ -42,8 +43,10 @@ export function App() {
             <Opening />
             <Task />
             <Skills />
+            <Band color="orange" label="From skills to hardware" statement="Now I know the six skills. What’s the least hardware that can do them all?" />
             <Hardware />
             <OneArm />
+            <Band color="dark" label="From hardware to perception" statement="An arm can only repeat itself. To adapt, it has to see, feel and know." />
             <Perception />
             <Chaining />
             <Scripted />

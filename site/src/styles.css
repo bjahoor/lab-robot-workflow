@@ -196,7 +196,7 @@ main::before,
   position: relative;
   padding-block: var(--space);
   /* On shorter screens, links land closer to the title. */
-  scroll-margin-top: calc(clamp(1rem, 50svh - 24rem, var(--space)) - var(--space));
+  scroll-margin-top: calc(clamp(0.5rem, 50svh - 24.5rem, var(--space)) - var(--space));
 }
 .section::before {
   content: "";
@@ -214,6 +214,8 @@ main::before,
     radial-gradient(circle, var(--node) 50%, transparent 56%) 100% / 7px 7px no-repeat;
 }
 .section-head { margin-bottom: 40px; }
+.section-head > .label { grid-column: 1 / -1; margin-bottom: 16px; }
+.with-aside > .label { margin-bottom: 0; }
 .section h2 + .intro { margin-top: 24px; }
 .tint { background: linear-gradient(var(--panel), var(--panel)) top / var(--frame) 100% no-repeat; }
 
@@ -346,6 +348,7 @@ main::before,
 }
 .opening-text { container-type: inline-size; }
 .opening h1 { margin-bottom: 28px; }
+.opening .answer { max-width: 30em; margin-top: 18px; font-size: var(--size-intro); font-weight: 500; line-height: 1.5; }
 .line { display: block; white-space: nowrap; }
 
 .caret {
@@ -413,8 +416,10 @@ main::before,
 
 .stages { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); align-items: center; gap: clamp(24px, 3vw, 48px); }
 /* The room left on the screen below the title. The picture gets wider in shape, not cropped. */
-.stage-scene { width: 100%; aspect-ratio: 3 / 2; max-height: calc(100svh - var(--header) - 13.5rem); }
+.stage-scene { width: 100%; aspect-ratio: 3 / 2; max-height: calc(100svh - var(--header) - 15rem); }
 .stage-picture { position: absolute; inset: 0; }
+/* After a new window size, the dots may wait outside until the 3D draws again. */
+#task { overflow-x: clip; }
 .stage-dot {
   position: absolute;
   top: 0;
@@ -484,7 +489,7 @@ main::before,
 }
 .method.learned { border-color: var(--orange); background: var(--orange); color: var(--ink); }
 .methods { display: flex; flex-wrap: wrap; gap: 4px; }
-.method-key { display: grid; grid-template-columns: auto auto; grid-area: 1 / 2 / 3; gap: 6px 10px; font-size: 15px; line-height: 23px; }
+.method-key { display: grid; grid-template-columns: auto auto; grid-area: 2 / 2 / 4; gap: 6px 10px; font-size: 15px; line-height: 23px; }
 .method-key div { display: contents; }
 .method-key .method { width: 100%; }
 .method-key dd { color: var(--text-2); }
@@ -523,7 +528,7 @@ main::before,
 }
 /* The running box floats. It grows into the gaps, so it covers nothing. */
 .skills [aria-current] { z-index: 1; background: var(--panel); scale: 1.04; box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 14%); }
-.skill-picture { position: relative; aspect-ratio: 3 / 3.9; width: 100%; max-height: calc(100svh - var(--header) - 37rem); }
+.skill-picture { position: relative; aspect-ratio: 3 / 3.9; width: 100%; max-height: calc(100svh - var(--header) - 39rem); }
 .skill-picture canvas { display: block; width: 100%; height: 100%; }
 .hidden-scene { position: absolute; top: 0; left: 0; width: calc((100% - 5 * var(--gap)) / 6 - 2px); visibility: hidden; pointer-events: none; }
 .skill-track { display: block; height: 2px; background: var(--line); }
@@ -1033,24 +1038,23 @@ main::before,
 .form ::placeholder { color: var(--text-3); opacity: 1; }
 .form :is(input, textarea):focus-visible { outline: 0; border-color: var(--ink); background: #fff; box-shadow: 0 0 0 1px var(--ink); }
 
-/* Orange band */
+/* Color bands */
 
-.band {
-  --slant: 4vw;
-  margin-bottom: clamp(4.5rem, 9vw, 9rem);
-  padding-block: calc(clamp(6rem, 13vw, 12.5rem) + 4vw);
-  clip-path: polygon(0 var(--slant), 100% 0, 100% calc(100% - var(--slant)), 0 100%);
-}
+.band { display: grid; align-items: center; min-height: 92svh; padding-block: clamp(6rem, 13vw, 10rem); }
+/* The slant needs plain background around it, or it looks cramped. */
+.band.orange { --slant: 5vw; margin-block: clamp(3rem, 9vh, 7rem); clip-path: polygon(0 var(--slant), 100% 0, 100% calc(100% - var(--slant)), 0 100%); }
+.band + .section::before { display: none; }
 .statement {
-  max-width: 19em;
-  margin: 32px 0 clamp(2.5rem, 5vw, 4rem);
-  font-size: clamp(2rem, 1.15rem + 3vw, 4rem);
-  line-height: 1.02;
+  max-width: 17em;
+  margin-top: 30px;
+  font-size: clamp(2.1rem, 1.15rem + 3.4vw, 4.5rem);
+  line-height: 1.04;
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
-.statement span { opacity: 0.22; transition: opacity 0.35s var(--ease); }
-.statement .lit { opacity: 1; }
+.statement span { display: inline-block; opacity: 0; translate: 0 14px; transition: 0.5s var(--ease); transition-property: opacity, translate; }
+.statement.seen span { opacity: 1; translate: none; }
+.statement + * { margin-top: 40px; }
 
 /* Dark numbered points */
 
@@ -1106,9 +1110,60 @@ main::before,
 .footer-end p a { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.28em; }
 .footer a { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; transition: color 0.2s var(--ease); }
 
+/* Perception. Five groups of pictures fill two rows of ten. */
+
+#perception h2 { grid-column: 1 / -1; }
+#perception .intro { white-space: pre-line; }
+#perception .section-head { margin-bottom: 30px; }
+.sense-feeds { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--text-2); font-size: 15px; }
+.sense-feeds > span { margin-right: 6px; }
+.sense-feeds button { height: 34px; padding-inline: 11px; background: none; color: inherit; font-family: inherit; font-size: 14px; cursor: pointer; transition: opacity 0.2s var(--ease); }
+.sense-feeds button:not(.checks) { color: var(--ink); }
+.sense-feeds .learned { background: var(--orange); }
+.sense-feeds .ink { background: var(--ink); color: var(--ground); }
+.method.checks { gap: 6px; }
+.checks svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+.senses { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 18px 0; }
+.senses section { display: flex; flex-direction: column; grid-column: span var(--count); }
+.senses h3 { padding: 0 0 7px 2px; font-size: 16px; line-height: 1.3; letter-spacing: -0.005em; }
+.senses ul { display: grid; flex: 1; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); }
+.senses li { display: grid; }
+.senses button { display: flex; flex-direction: column; min-width: 0; padding: 0; border: 1px solid var(--line); border-left-width: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: 0.2s var(--ease); transition-property: background-color, opacity; }
+.senses li:first-child button { border-left-width: 1px; }
+.senses button:focus-visible { background: var(--panel); outline-offset: -2px; }
+#perception [data-off] { opacity: 0.28; }
+.senses img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.sense-name { flex: 1; padding: 10px 10px 0; font-size: 14px; font-weight: 500; line-height: 1.25; }
+.sense-marks { position: relative; display: flex; gap: 4px; padding: 10px; }
+.sense-marks i { width: 8px; height: 8px; border: 1px solid var(--text-3); border-radius: 2px; }
+.sense-marks .learned { border-color: var(--orange); background: var(--orange); }
+.sense-marks .checks { border-color: var(--ink); background: var(--ink); }
+.sense-say, .sense-still { color: var(--text-2); font-size: 16px; line-height: 1.5; }
+.sense-say { margin-top: 16px; }
+.sense-say b { color: var(--ink); font-weight: 500; }
+
+.popup.sense-popup[open] { grid-template-columns: minmax(0, 62rem); }
+.sense-popup .popup-sheet { height: auto; max-height: calc(100dvh - 32px); }
+.sense-popup .popup-head { align-items: center; padding: 14px 24px; }
+.sense-popup .popup-head p { margin: 0 0 3px; color: var(--text-3); font-size: 14px; }
+.sense-popup .popup-head h2 { font-size: 28px; }
+.sense-body { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+/* The pictures have their own background, a little lighter than the page. */
+.sense-body > img { width: 100%; height: 100%; max-height: calc(100dvh - 7rem); background: #efece8; object-fit: contain; }
+.sense-facts { display: grid; align-content: center; gap: 14px; padding: 20px 24px; border-left: 1px solid var(--line); }
+.sense-facts dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; font-size: 15px; line-height: 1.4; }
+.sense-facts dt { color: var(--text-3); }
+.sense-facts .sense-ways { padding: 12px; border: 1px solid var(--line); border-radius: 3px; background: var(--panel); }
+.sense-ways dt { color: var(--ink); font-weight: 500; }
+.sense-gives { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 7px 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 15px; line-height: 23px; }
+.sense-gives h3 { grid-column: 1 / -1; color: var(--text-3); font-size: 14px; font-weight: 400; line-height: 1.5; letter-spacing: 0; }
+.sense-gives .sense-seen { grid-column: 1 / -1; color: var(--text-2); }
+
 /* Hover */
 
 @media (hover: hover) {
+  .senses button:hover { background: var(--panel); }
   :is(a, button):hover .arrow { translate: 3px; }
   .footer a:hover .arrow { translate: none; }
   .text-link:hover { color: var(--accent); }
@@ -1135,6 +1190,12 @@ main::before,
 
 /* Smaller screens */
 
+/* Side by side, each section gets a screen of its own. */
+@media (width > 56.25rem) {
+  .section { --space: max(9rem, 18vh); }
+  /* This one is the tallest, so it lands closer to the header. */
+  #skills { scroll-margin-top: calc(clamp(0.5rem, 50svh - 27rem, var(--space)) - var(--space)); }
+}
 @media (width <= 72rem) {
   :root { --header: 4rem; }
   html:has(.menu) { overflow: hidden; scrollbar-gutter: stable; }
@@ -1153,15 +1214,18 @@ main::before,
   .flow-back { bottom: 45px; }
   .flow-on { bottom: 11px; }
   .skills-ask { margin-top: 22px; padding-top: 22px; font-size: 18px; }
-  .skill-picture { max-height: calc(100svh - var(--header) - 33.25rem); }
+  .skill-picture { max-height: calc(100svh - var(--header) - 35.25rem); }
 }
 /* Laptops with little height: everything in a section should still fit on one screen. */
 @media (width > 56.25rem) and (height <= 47rem) {
   .opening { padding-top: clamp(1rem, 50svh - 18.5rem, 6vw); }
   .opening h1 { margin-bottom: 18px; }
   .opening .robot { max-height: max(9rem, 100svh - var(--header) - 14rem); }
-  .section-head { display: flex; align-items: end; gap: clamp(2rem, 4vw, 4rem); margin-bottom: 20px; }
+  .section-head { display: flex; flex-wrap: wrap; align-items: end; gap: 0 clamp(2rem, 4vw, 4rem); margin-bottom: 20px; }
+  .section-head > .label { flex: 0 0 100%; margin-bottom: 8px; }
+  .with-aside > .label { margin-bottom: 0; }
   .section-head h2 { flex: none; max-width: 45%; }
+  .section-head h2 + .intro { flex: 1 1 0; }
   .section h2 + .intro { margin-top: 0; }
   .stages { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
   .stage-scene { max-height: max(16rem, 100svh - var(--header) - 7.75rem); }
@@ -1170,7 +1234,7 @@ main::before,
   .stage-list .card-text { line-height: 1.4; }
   .with-aside { display: grid; gap: 8px 40px; margin-bottom: 16px; }
   .with-aside h2 { max-width: none; }
-  .skill-picture { max-height: max(5rem, 100svh - var(--header) - 27.75rem); }
+  .skill-picture { max-height: max(5rem, 100svh - var(--header) - 29.25rem); }
   .skill-more { position: absolute; top: 8px; right: 8px; margin: 0; padding: 0; border: 0; font-size: 0; }
   .skills-ask { margin-top: 16px; padding-top: 18px; font-size: 17px; }
   .skills-flow { height: 36px; }
@@ -1206,6 +1270,23 @@ main::before,
   .big .popup-head h2 { font-size: 30px; }
   .big .popup-head p { margin-top: 3px; font-size: 17px; }
   .setup-popup .popup-head { height: 52px; padding-block: 0; }
+  #perception .section-head { margin-bottom: 14px; }
+  #perception .intro { font-size: 17px; line-height: 1.4; }
+  .senses { row-gap: 10px; }
+  .senses h3 { padding-bottom: 4px; font-size: 15px; }
+  /* What is left of the screen, shared by the two rows. */
+  .senses img { max-height: max(44px, (100svh - var(--header) - 25rem) / 2); }
+  .sense-name { padding: 7px 8px 0; font-size: 13.5px; line-height: 1.2; }
+  .sense-marks { padding: 7px 8px 8px; }
+  .sense-say, .sense-still { font-size: 15px; line-height: 1.45; }
+  .sense-say { margin-top: 9px; }
+  .sense-popup .popup-head { padding-block: 6px; }
+  .sense-popup .popup-head h2 { font-size: 24px; }
+  .sense-facts { gap: 10px; padding-block: 12px; }
+  .sense-facts > p { font-size: 15px; line-height: 1.4; }
+  .sense-facts dl { gap: 4px 14px; font-size: 14.5px; line-height: 1.35; }
+  .sense-facts .sense-ways { padding: 8px 10px; }
+  .sense-gives { gap: 4px 12px; padding-top: 9px; font-size: 14.5px; }
   .setup-say { padding-bottom: 10px; }
   .setup-say h2 { margin-top: 10px; font-size: 27px; }
   .setup-say p { margin-top: 8px; font-size: 15px; line-height: 1.45; }
@@ -1244,12 +1325,17 @@ main::before,
   .make-stage { --notes: 220px; }
   .one-arm { column-gap: 18px; }
   .setup-picture .view-3d { font-size: 0; }
+  .setup-picture > div { width: min(100%, (100svh - var(--header) - 20rem) * 1.2258); }
   .one-arm .frame-box > .parts-picture { width: min(46vw, (100svh - var(--header) - 8.5rem) * 1.1852); }
   .parts li { gap: 9px; padding: 1px 4px; }
 }
+@media (56.25rem < width <= 69rem) and (height <= 47rem) {
+  /* The names take more lines here. */
+  .senses img { max-height: max(50px, (100svh - var(--header) - 28rem) / 2); }
+}
 /* The text in the skill boxes takes more lines here. */
 @media (56.25rem < width <= 66rem) and (height <= 47rem) {
-  .skill-picture { max-height: max(5rem, 100svh - var(--header) - 28.5rem); }
+  .skill-picture { max-height: max(5rem, 100svh - var(--header) - 30rem); }
   .skill-text { gap: 6px; padding-block: 8px 9px; }
   .skills-flow { height: 32px; }
   .skills-flow.below { height: 62px; }
@@ -1259,6 +1345,7 @@ main::before,
 }
 @media (width > 56.25rem) and (height <= 35rem) {
   .section-head { margin-bottom: 14px; }
+  .section-head > .label { display: none; }
   .section-head .intro { font-size: 17px; line-height: 1.4; }
   .stage-list li { padding-block: 6px 7px; }
   .stage-list h3 { margin-block: 3px 2px; font-size: 19px; }
@@ -1274,11 +1361,21 @@ main::before,
   .flow-back { bottom: 36px; }
   .flow-on { bottom: 9px; }
   #skills h2 { font-size: 30px; }
-  .skill-picture { max-height: max(4.5rem, 100svh - var(--header) - 22.25rem); }
+  .skill-picture { max-height: max(3.5rem, 100svh - var(--header) - 22.75rem); }
   .skills-ask { gap: 11px; margin-top: 8px; padding-top: 10px; font-size: 15px; line-height: 1.35; }
   .skills-ask .plus { width: 20px; height: 20px; }
   .skills-ask .plus::before, .skills-ask .plus::after { inset: 9px 6px; }
   #hardware { --tab: 14px; }
+  #perception h2 { font-size: 28px; }
+  #perception .section-head { gap: 2px 32px; margin-bottom: 6px; }
+  #perception .intro { font-size: 15px; line-height: 1.35; }
+  .senses { row-gap: 6px; }
+  .senses h3 { padding-bottom: 2px; font-size: 14px; }
+  .sense-name { padding-top: 4px; font-size: 12.5px; line-height: 1.15; }
+  .sense-marks { padding-block: 4px 6px; }
+  .senses img { max-height: 50px; }
+  .sense-say, .sense-still { font-size: 14px; line-height: 1.35; }
+  .sense-say { margin-top: 5px; }
   :is(#hardware, #one-arm) h2 { font-size: 28px; }
   :is(#hardware, #one-arm) h2 + .intro { margin-top: 0; font-size: 15px; }
   .setup-picture > div { width: calc((100svh - var(--header) - 15.75rem) * 1.2258); }
@@ -1314,6 +1411,11 @@ main::before,
   .popup-body.holder { display: none; }
   .popup-stage canvas { max-height: 46dvh; }
   .setups { grid-template-columns: minmax(0, 1fr); }
+  .senses { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .sense-popup .popup-sheet { max-height: 100%; }
+  .sense-body { grid-template-columns: minmax(0, 1fr); }
+  .sense-body > img { height: auto; max-height: 38dvh; }
+  .sense-facts { border-top: 1px solid var(--line); border-left: 0; }
   .setups .pick { border-bottom-color: var(--line); border-radius: 3px; }
   .setups .pick::after { display: none; }
   .setup-picture > div { width: 100%; }
@@ -1392,6 +1494,12 @@ main::before,
   .popup-steps { grid-template-columns: 1fr 1fr; }
   .popup-facts section { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; }
   .one-arm { grid-template-columns: minmax(0, 1fr); }
+  .senses { grid-template-columns: minmax(0, 1fr); }
+  .senses section { grid-column: auto; }
+  .senses ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .senses li:nth-child(3n + 1) button { border-left-width: 1px; }
+  .senses li:nth-child(n + 4) button { border-top-width: 0; }
+  .sense-facts { padding-inline: 16px; }
   .setup-picture .view-3d { font-size: 0; }
   .parts-picture .part-number { width: 17px; height: 17px; font-size: 10.5px; }
   .one-arm .view-3d { position: static; justify-content: center; padding-block: 10px; }

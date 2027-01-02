@@ -56,6 +56,36 @@ for (const size of laptops) {
   })
 }
 
+for (const size of laptops) {
+  test(`a section shows in full when you jump to it at ${size.join("x")}`, async ({ page }) => {
+    test.slow()
+    await open(page, size)
+    await loaded(page)
+    for (const id of ["task", "skills", "hardware", "one-arm", "perception"]) {
+      const { above, below } = await page.evaluate((id) => {
+        const section = document.getElementById(id)!
+        section.scrollIntoView({ behavior: "instant" })
+        const { top, bottom } = section.querySelector(".content")!.getBoundingClientRect()
+        return { above: top - document.querySelector(".header")!.getBoundingClientRect().bottom, below: innerHeight - bottom }
+      }, id)
+      expect.soft(above, `${id}, above`).toBeGreaterThanOrEqual(0)
+      expect.soft(below, `${id}, below`).toBeGreaterThanOrEqual(0)
+    }
+  })
+}
+
+test("the words in a color band all come in without more scrolling", async ({ page }) => {
+  test.slow()
+  await open(page, [1280, 680])
+  await loaded(page)
+  for (const band of await page.locator(".band").all()) {
+    const words = band.locator(".statement span")
+    await expect(words.first()).toHaveCSS("opacity", "0")
+    await band.evaluate((band) => band.scrollIntoView({ behavior: "instant" }))
+    for (const word of await words.all()) await expect(word).toHaveCSS("opacity", "1")
+  }
+})
+
 test("the loading screen covers the page until every 3D scene is ready", async ({ page }) => {
   test.slow()
   // Holds back one model, so loading can't finish.
@@ -93,7 +123,7 @@ test("the 3D scenes show, and the skills play one after another", async ({ page 
   await page.locator("#skills").scrollIntoViewIfNeeded()
   const playing = page.locator("#skills [aria-current] h3")
   await expect(playing).toContainText("Change the tool", { timeout: 20_000 })
-  await expect(playing).toContainText("Get a clean tip", { timeout: 20_000 })
+  await expect(playing).toContainText("Get a clean syringe", { timeout: 20_000 })
   await expect(page.locator("#skills li").first()).toHaveAttribute("data-done", "true")
 })
 
@@ -258,3 +288,46 @@ test("every product link opens a page of its own", async ({ page }) => {
   expect(new Set(links).size).toBe(16)
   for (const link of links) expect(link).toMatch(/^https:\/\/\S+$/)
 })
+
+test("picking a feed lights up the inputs that feed it", async ({ page }) => {
+  test.slow()
+  await open(page, [1280, 680])
+  await loaded(page)
+  const inputs = page.locator(".senses button"), faded = page.locator(".senses [data-off]")
+  await expect(inputs).toHaveCount(20)
+  await expect(faded).toHaveCount(0)
+  for (const [name, count] of [["Scripted", 18], ["Learned", 14], ["Skill checks", 14]] as const) {
+    const feed = page.locator(".sense-feeds").getByRole("button", { name })
+    await feed.click()
+    await expect(feed).toHaveAttribute("aria-pressed", "true")
+    await expect(faded).toHaveCount(20 - count)
+    await expect(page.locator(`.sense-marks .${{ Scripted: "scripted", Learned: "learned", "Skill checks": "checks" }[name]}`)).toHaveCount(count)
+  }
+  await page.locator(".sense-feeds").getByRole("button", { name: "Skill checks" }).click()
+  await page.mouse.move(5, 300)
+  await expect(faded).toHaveCount(0)
+})
+
+for (const size of [[1440, 900], [1366, 607], [1093, 480], [390, 800]]) {
+  test(`every input's pop-up fits at ${size.join("x")}`, async ({ page }) => {
+    test.slow()
+    await open(page, size)
+    await loaded(page)
+    for (const button of await page.locator(".senses button").all()) {
+      await button.click()
+      const sheet = page.locator(".popup-sheet")
+      await expect(async () => {
+        const { edge, sideways, hidden, picture } = await sheet.evaluate((sheet) => {
+          const { left, right, top, bottom } = sheet.getBoundingClientRect()
+          return { edge: Math.min(left, top, innerWidth - right, innerHeight - bottom), sideways: sheet.scrollWidth - sheet.clientWidth, hidden: sheet.scrollHeight - sheet.clientHeight, picture: sheet.querySelector("img")!.naturalWidth }
+        })
+        expect(edge).toBeGreaterThan(0)
+        expect(sideways).toBeLessThanOrEqual(0)
+        expect(picture).toBeGreaterThan(0)
+        if (size[0] > 1000 && size[1] > 600) expect(hidden).toBeLessThanOrEqual(1)
+      }).toPass({ timeout: 20_000 })
+      await page.getByRole("button", { name: "Close", exact: true }).click()
+      await expect(page.locator(".popup")).toHaveCount(0)
+    }
+  })
+}

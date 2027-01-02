@@ -63,6 +63,7 @@ export function Skills() {
   return (
     <Section
       id="skills"
+      question="Which skills does it take?"
       title="The task, split into six skills"
       intro="I’d split the job wherever the robot can stop and check its work."
       aside={

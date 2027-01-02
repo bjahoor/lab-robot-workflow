@@ -69,11 +69,13 @@ const FADE = 0.3
 
 const newPicture = () => document.createElement("canvas")
 
-/** Empties a picture and gives back its pen. Setting the size also resets the pen. */
+/** Empties a picture and gives back its pen. */
 function clear(picture: HTMLCanvasElement, width: number, height: number) {
-  picture.width = width
-  picture.height = height
-  return picture.getContext("2d")!
+  const pen = picture.getContext("2d")!
+  // Setting the size makes a whole new picture, which is too much work on every frame.
+  if (picture.width !== width || picture.height !== height) Object.assign(picture, { width, height })
+  else pen.clearRect(0, 0, width, height)
+  return pen
 }
 
 function Skills({ pictures, active, backwards, turn, running, still, loop, onProgress, onDone, popUp, popUpPicture, onPopUpProgress, ready, onReady }: Props & Ready) {
@@ -104,6 +106,19 @@ function Skills({ pictures, active, backwards, turn, running, still, loop, onPro
     for (const film of films) film.ready = false
     invalidate()
   }, [films, size, viewport.dpr, invalidate])
+
+  // The graphics card can reset, for example after sleep. That empties every picture, so they start over.
+  useEffect(() => {
+    const canvas = gl.domElement
+    const startOver = () => {
+      // Chrome can only copy from this canvas again once its size changes. The next drawing sets the right size.
+      canvas.width = canvas.height = 1
+      for (const film of films) film.ready = false
+      invalidate()
+    }
+    canvas.addEventListener("webglcontextrestored", startOver)
+    return () => canvas.removeEventListener("webglcontextrestored", startOver)
+  }, [gl, films, invalidate])
 
   // With reduced motion nothing is drawn until something changes.
   useEffect(() => { invalidate() }, [popUp, invalidate])
@@ -153,11 +168,13 @@ function Skills({ pictures, active, backwards, turn, running, still, loop, onPro
 
       // Fades between the waiting picture and the moving one, so nothing jumps.
       const pen = clear(pictures.current[i], film.poster.width, film.poster.height)
+      pen.save()
       pen.globalCompositeOperation = "lighter"
       pen.globalAlpha = 1 - film.shown
       pen.drawImage(film.poster, 0, 0)
       pen.globalAlpha = film.shown
       if (film.shown) pen.drawImage(film.live, 0, 0)
+      pen.restore()
     })
     onProgress(still ? 0 : t)
     if (now.t >= end) onDone()

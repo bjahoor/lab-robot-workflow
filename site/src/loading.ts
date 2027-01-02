@@ -1,5 +1,5 @@
 /** How much of each part of the page is ready, from 0 to 1. */
-const loaded = { task: 0, skills: 0, hardware: 0, oneArm: 0 }
+const loaded = { task: 0, skills: 0, hardware: 0, oneArm: 0, perception: 0 }
 
 /** Fills the loading screen in index.html. It opens the page once everything is ready, and never before. */
 export function setLoaded(part: keyof typeof loaded, amount: number) {

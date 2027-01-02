@@ -24,9 +24,9 @@ export function Opening() {
           <Reveal order={1}>
             <p className="intro">
               This page is a design exercise for a robot that automates sample transfer after purification. Doing it by
-              hand is slow, repetitive and error-prone. Can a robot take it on? Here’s my proposal, broken down in full,
-              and the thinking behind it.
+              hand is slow, repetitive and error-prone. Can a robot take it on?
             </p>
+            <p className="answer">One arm, six skills. Scripts run most of it, and AI helps with the three hardest.</p>
           </Reveal>
         </div>
         <Reveal order={2}>

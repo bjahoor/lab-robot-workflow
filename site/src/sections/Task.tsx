@@ -83,6 +83,7 @@ export function Task() {
   return (
     <Section
       id="task"
+      question="What’s the job?"
       title="The task"
       intro="A machine has just split a chemical mixture into a rack of glass tubes. The useful ones need to go into vials. The job has three stages."
       tint
