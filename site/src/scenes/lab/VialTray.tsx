@@ -11,18 +11,18 @@ export type VialTrayHandle = {
   setRing: (vial: number, on: boolean) => void
 }
 
-const VIALS = [1, 2, 3, 4]
+export const VIALS = [1, 2, 3, 4]
 /** Where a vial stands along the tray. */
 export const vialAt = (vial: number) => (vial - 2.5) * 3.9
 /** How full a vial can get, in centimeters, and the height of its floor. */
 export const VIAL_DEPTH = 6.4, VIAL_FLOOR = 0.75
 
 const base = plate(6, 17.6, 0.6), top = plate(6, 17.6, 0.5, VIALS.map((vial): Point => [0, vialAt(vial)]), 1.52)
-const glass = lathe([
+export const vialGlass = lathe([
   [0, 0], [1.25, 0], [1.4, 0.2], [1.4, 7.4], [1.3, 7.9], [1.02, 8.3], [1.02, 8.5],
   [1.12, 8.6], [1.02, 8.75], [1.12, 8.95], [1.02, 9.1], [1.02, 9.5],
 ])
-const liquid = new CylinderGeometry(1.24, 1.24, 1, 22).translate(0, 0.5, 0)
+export const vialLiquid = new CylinderGeometry(1.24, 1.24, 1, 22).translate(0, 0.5, 0)
 const ring = new RingGeometry(1.6, 1.95, 32).rotateX(-Math.PI / 2)
 const handle = extrude([[0, 0], [2.3, -0.8], [2.3, -1.25], [0, -0.9]], 5.2).rotateY(-Math.PI / 2).translate(2.6, 0, 0)
 
@@ -63,8 +63,8 @@ export function VialTray({ ref, ...props }: Omit<ThreeElements["group"], "ref"> 
       </mesh>
       {VIALS.map((vial) => (
         <group key={vial} position-z={vialAt(vial)}>
-          <mesh material={m.vial} geometry={glass} position-y={0.62} renderOrder={5} />
-          <mesh ref={(mesh) => { if (mesh) fills.current[vial] = mesh }} material={m.listed} geometry={liquid} position-y={VIAL_FLOOR} visible={false} />
+          <mesh material={m.vial} geometry={vialGlass} position-y={0.62} renderOrder={5} />
+          <mesh ref={(mesh) => { if (mesh) fills.current[vial] = mesh }} material={m.listed} geometry={vialLiquid} position-y={VIAL_FLOOR} visible={false} />
           <mesh ref={(mesh) => { if (mesh) rings.current[vial] = mesh }} material={m.ring} geometry={ring} position-y={5.14} visible={false} />
         </group>
       ))}

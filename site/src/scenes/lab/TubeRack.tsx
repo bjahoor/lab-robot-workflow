@@ -3,6 +3,7 @@ import { useImperativeHandle, useLayoutEffect, useRef, type Ref } from "react"
 import { CylinderGeometry, Euler, Matrix4, Quaternion, RingGeometry, Vector3, type Group, type InstancedMesh } from "three"
 import { materials as m } from "./materials"
 import { extrude, lathe, Part, plate, type Point } from "./Part"
+import { RackHandle } from "./RackHandle"
 
 /** One line of work: which tube to empty, which vial it is assigned to, and how full it is from 0 to 1. */
 export type Transfer = { tube: [row: number, column: number]; vial: number; amount: number }
@@ -29,6 +30,8 @@ const glass = lathe([[0, 0], [0.45, 0.12], [0.72, 0.45], [0.8, 0.9], [0.8, 12.35
 const liquid = new CylinderGeometry(0.66, 0.5, 1, 14).translate(0, 0.5, 0)
 const base = plate(WIDTH, LENGTH, 0.7)
 const lip = extrude([[0, 0], [2.3, -0.8], [2.3, -1.25], [0, -0.9]], 8.4).rotateY(-Math.PI / 2).translate(4.2, 0, 0)
+/** The rack's real handle, sized from a video. My own handle clips around it. */
+const shortLip = extrude([[0, 0], [1.3, -0.55], [1.3, -0.8], [0, -0.35]], 8.4).rotateY(-Math.PI / 2).translate(4.2, 0, 0)
 const half = LENGTH / 2, wall = HEIGHT - 0.5, open = half - 1.6
 const side = extrude(
   [[-half, 0], [half, 0], [half, wall], [-half, wall]], 0.35,
@@ -47,10 +50,12 @@ const fill = ([x, z]: Point, height: number) =>
 type Props = Omit<ThreeElements["group"], "ref"> & {
   ref?: Ref<TubeRackHandle>
   transfers?: Transfer[]
+  /** Adds the handle I'd make, so a fork can move the rack. */
+  clipOn?: boolean
 }
 
 /** The collection rack: 5 rows of 15 tubes, 16 x 125 mm. The handle is at +z. Without `transfers` it is empty. */
-export function TubeRack({ ref, transfers, ...props }: Props) {
+export function TubeRack({ ref, transfers, clipOn, ...props }: Props) {
   const group = useRef<Group>(null!)
   const listed = useRef<InstancedMesh>(null!)
 
@@ -68,11 +73,12 @@ export function TubeRack({ ref, transfers, ...props }: Props) {
       <Part material={m.rack} geometry={top} position-y={HEIGHT - 0.5} />
       <Part material={m.rack} geometry={middle} position-y={5.2} />
       <Part material={m.rack} geometry={base} />
-      <Part material={m.rack} box={[WIDTH, wall, 0.7]} position={[0, wall / 2, half - 0.35]} />
+      <Part material={m.rack} box={[WIDTH, wall, clipOn ? 0.4 : 0.7]} position={[0, wall / 2, half - (clipOn ? 0.2 : 0.35)]} />
       <Part material={m.rack} box={[WIDTH, wall, 0.7]} position={[0, wall / 2, 0.35 - half]} />
       <Part material={m.rack} geometry={side} position-x={WIDTH / 2 - 0.35} />
       <Part material={m.rack} geometry={side} position-x={-WIDTH / 2} />
-      <Part material={m.rack} geometry={lip} position={[0, 8.7, half]} />
+      <Part material={m.rack} geometry={clipOn ? shortLip : lip} position={[0, 8.7, half]} />
+      {clipOn && <RackHandle clip position-z={half} />}
       {/* The slot under the handle, where a hook goes in */}
       <Part material={m.darkest} box={[8.4, 1.15, 0.06]} position={[0, 7.1, half + 0.01]} />
       <Part material={m.label} box={[7.6, 0.9, 0.08]} position={[0, 9.55, half + 0.04]} />

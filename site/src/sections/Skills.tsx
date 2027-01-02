@@ -1,6 +1,7 @@
 import { useInView, useReducedMotion } from "motion/react"
 import { lazy, Suspense, useRef, useState, type PointerEvent } from "react"
 import { Learned, Scripted } from "../components/Method"
+import { Plus } from "../components/Plus"
 import { Reveal } from "../components/Reveal"
 import { SceneBoundary } from "../components/SceneBoundary"
 import { Section } from "../components/Section"
@@ -19,16 +20,13 @@ const HOVER_DELAY = 90
 
 const isMouse = (event: PointerEvent) => event.pointerType === "mouse"
 
-/** A small round plus, which says there is more to open. */
-const Plus = () => <i className="plus" aria-hidden="true" />
-
 /** The line below the skills. Its three phrases get marked one after another. */
 function Ask() {
   const line = useRef<HTMLParagraphElement>(null), seen = useInView(line, { amount: 1, once: true })
   return (
     <p ref={line} className={seen ? "skills-ask seen" : "skills-ask"}>
       <Plus />
-      <span>Click a skill to see <mark>how we’d build it,</mark> <mark>what data it needs,</mark> and <mark>how we know it’s ready.</mark></span>
+      <span>Click a skill to see <mark>how I’d build it,</mark> <mark>what data it needs,</mark> and <mark>how I’d know it’s ready.</mark></span>
     </p>
   )
 }
@@ -66,11 +64,11 @@ export function Skills() {
     <Section
       id="skills"
       title="The task, split into six skills"
-      intro="I split the job wherever the robot can stop and check its work."
+      intro="I’d split the job wherever the robot can stop and check its work."
       aside={
         <dl className="method-key">
-          <div><dt><Scripted /></dt><dd>Rules we write</dd></div>
-          <div><dt><Learned /></dt><dd>A trained model</dd></div>
+          <div><dt><Scripted /></dt><dd>Rules I’d write</dd></div>
+          <div><dt><Learned /></dt><dd>A model I’d train</dd></div>
         </dl>
       }
     >

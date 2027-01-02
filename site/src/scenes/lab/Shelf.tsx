@@ -18,7 +18,7 @@ const strips = [[SECOND_RACK_X, 4], [0, 4], [VIALS_X, 1.9]].flatMap(([lane, apar
 const legs = [[-18.4, 2.4], [15.2, 2.4], [-18.4, SHELF_DEPTH - 2], [15.2, SHELF_DEPTH - 2]]
 
 /** The staging area, level with the machine's floor, so racks slide and never have to be carried. It has two lanes for the machine's racks and one for the vials. Its top is y = 0 and its back edge is z = 0. */
-export function Shelf({ handoff = false, ...props }: ThreeElements["group"] & { handoff?: boolean }) {
+export function Shelf({ handoff = false, darkStrips = false, ...props }: ThreeElements["group"] & { handoff?: boolean; darkStrips?: boolean }) {
   const sign = useDrawing(420, 840, (pen) => {
     pen.strokeStyle = ORANGE
     pen.lineWidth = 16
@@ -32,10 +32,10 @@ export function Shelf({ handoff = false, ...props }: ThreeElements["group"] & { 
   return (
     <group {...props}>
       <Part material={m.mat} box={[WIDTH, 0.9, SHELF_DEPTH]} position={[MIDDLE, -0.45, SHELF_DEPTH / 2 + 0.1]} />
-      {legs.map(([x, z]) => <Part key={`${x} ${z}`} material={m.holder} box={[1.3, SHELF_Y - 0.9, 1.3]} position={[x, -0.9 - (SHELF_Y - 0.9) / 2, z]} />)}
+      {legs.map(([x, z]) => <Part key={`${x} ${z}`} userData={{ feature: "height" }} material={m.holder} box={[1.3, SHELF_Y - 0.9, 1.3]} position={[x, -0.9 - (SHELF_Y - 0.9) / 2, z]} />)}
       {/* Rails keep each rack in its lane */}
-      {rails.map((x) => <Part key={x} material={m.pale} box={[0.55, 0.9, SHELF_DEPTH - 1]} position={[x, 0.45, SHELF_DEPTH / 2 + 0.1]} />)}
-      {strips.map((x) => <Part key={x} material={m.white} castShadow={false} box={[0.8, 0.1, SHELF_DEPTH - 1]} position={[x, -0.01, SHELF_DEPTH / 2 + 0.1]} />)}
+      {rails.map((x) => <Part key={x} userData={{ feature: "rails" }} material={m.pale} box={[0.55, 0.9, SHELF_DEPTH - 1]} position={[x, 0.45, SHELF_DEPTH / 2 + 0.1]} />)}
+      {strips.map((x) => <Part key={x} userData={{ feature: "strips" }} material={darkStrips ? m.darkest : m.white} castShadow={false} box={[0.8, 0.1, SHELF_DEPTH - 1]} position={[x, -0.01, SHELF_DEPTH / 2 + 0.1]} />)}
       {handoff && (
         <mesh position={[VIALS_X, 0.03, HANDOFF_Z]} rotation-x={-Math.PI / 2}>
           <planeGeometry args={[6.3, 14]} />

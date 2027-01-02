@@ -215,7 +215,7 @@ const RUNS = 500, MISS = 337
 const runAt = (i: number): Point => [15 + (i % 25) * 6.68, 9 + Math.floor(i / 25) * 5.37]
 const runs = along(RUNS, runAt).filter((_, i) => i !== MISS).map(([x, y]) => `M${x} ${y}h0`).join("")
 
-/** 500 runs, with the one miss we allow. */
+/** 500 runs, with the one miss I'd allow. */
 export function ReadyFigure() {
   const [x, y] = runAt(MISS)
   return (

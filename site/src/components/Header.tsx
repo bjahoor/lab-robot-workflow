@@ -5,7 +5,8 @@ import { Symbol } from "./Symbol"
 
 const version = "0"
 
-type SectionLink = { id: string; label: string }
+/** `also` is a second section that belongs to the same link. */
+type SectionLink = { id: string; label: string; also?: string }
 
 function useCurrentSection(links: SectionLink[]) {
   const [current, setCurrent] = useState("")
@@ -17,13 +18,15 @@ function useCurrentSection(links: SectionLink[]) {
           if (isIntersecting) seen.add(target.id)
           else seen.delete(target.id)
         }
-        setCurrent(links.findLast(({ id }) => seen.has(id))?.id ?? "")
+        setCurrent(links.findLast(({ id, also }) => seen.has(id) || (also && seen.has(also)))?.id ?? "")
       },
       { rootMargin: "-40% 0px -59% 0px" },
     )
-    for (const { id } of links) {
-      const section = document.getElementById(id)
-      if (section) observer.observe(section)
+    for (const { id, also } of links) {
+      for (const name of [id, also]) {
+        const section = name && document.getElementById(name)
+        if (section) observer.observe(section)
+      }
     }
     return () => observer.disconnect()
   }, [links])

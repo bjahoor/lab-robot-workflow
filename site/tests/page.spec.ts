@@ -93,7 +93,7 @@ test("the 3D scenes show, and the skills play one after another", async ({ page 
   await page.locator("#skills").scrollIntoViewIfNeeded()
   const playing = page.locator("#skills [aria-current] h3")
   await expect(playing).toContainText("Change the tool", { timeout: 20_000 })
-  await expect(playing).toContainText("Change the tip", { timeout: 20_000 })
+  await expect(playing).toContainText("Get a clean tip", { timeout: 20_000 })
   await expect(page.locator("#skills li").first()).toHaveAttribute("data-done", "true")
 })
 
@@ -175,4 +175,86 @@ test("nothing plays with reduced motion on", async ({ page }) => {
   await page.locator("#skills li button").first().click()
   await expect(page.locator(".popup-sheet")).toBeVisible()
   await expect(page.locator(".popup animateMotion")).toHaveCount(0)
+})
+
+const setupButtons = "#hardware .setup-text button", partButtons = "#one-arm .parts button"
+
+// Opening all eleven takes a while, so this only covers the extremes.
+for (const size of [[1440, 900], [1366, 607], [1093, 480], [390, 800]]) {
+  test(`every hardware pop-up fits at ${size.join("x")}`, async ({ page }) => {
+    test.slow()
+    await open(page, size)
+    await loaded(page)
+    const buttons = [...await page.locator(setupButtons).all(), ...await page.locator(partButtons).all()]
+    expect(buttons).toHaveLength(11)
+    for (const button of buttons) {
+      await button.click()
+      const sheet = page.locator(".popup-sheet")
+      // It slides in first. Without a graphics card, the first 3D drawing holds that up for a few seconds.
+      await expect(async () => {
+        const { edge, sideways, hidden } = await sheet.evaluate((sheet) => {
+          const { left, right, top, bottom } = sheet.getBoundingClientRect()
+          return { edge: Math.min(left, top, innerWidth - right, innerHeight - bottom), sideways: sheet.scrollWidth - sheet.clientWidth, hidden: sheet.scrollHeight - sheet.clientHeight }
+        })
+        expect(edge).toBeGreaterThan(0)
+        expect(sideways).toBeLessThanOrEqual(0)
+        if (size[0] > 1000 && size[1] > 600) expect(hidden).toBeLessThanOrEqual(1)
+      }).toPass({ timeout: 20_000 })
+      await page.getByRole("button", { name: "Close", exact: true }).click()
+      await expect(page.locator(".popup")).toHaveCount(0)
+    }
+  })
+}
+
+test("the setup pop-up switches, stops at both ends and closes", async ({ page }) => {
+  test.slow()
+  await open(page, [1280, 680])
+  await loaded(page)
+  await page.locator(setupButtons).first().click()
+  const shown = page.getByRole("tab", { selected: true })
+  for (const name of ["Two arms", "One arm and a liquid handler", "One arm and a liquid handler"]) {
+    await shown.press("ArrowRight")
+    await expect(shown).toContainText(name)
+  }
+  await page.getByRole("tab", { name: "One arm that swaps tools" }).click()
+  await shown.press("ArrowLeft")
+  await expect(shown).toContainText("One arm that swaps tools")
+  await page.keyboard.press("Escape")
+  await expect(page.locator(".popup")).toHaveCount(0)
+  await page.locator(partButtons).first().click()
+  await page.mouse.click(4, 300)
+  await expect(page.locator(".popup")).toHaveCount(0)
+})
+
+test("the notes on a part I'd make can be picked and let go", async ({ page }) => {
+  test.slow()
+  await open(page, [1280, 680])
+  await loaded(page)
+  await page.locator(partButtons).nth(4).click()
+  const picked = page.locator(".make-notes [aria-pressed='true']")
+  for (const note of await page.locator(".make-notes button").all()) {
+    await note.click()
+    await expect(picked).toHaveCount(1)
+  }
+  await page.getByRole("button", { name: "Reset" }).click()
+  await expect(picked).toHaveCount(0)
+})
+
+test("every product link opens a page of its own", async ({ page }) => {
+  test.slow()
+  await open(page, [1280, 680])
+  await loaded(page)
+  const links: string[] = []
+  for (const button of (await page.locator(partButtons).all()).slice(0, 3)) {
+    await button.click()
+    for (const link of await page.locator(".popup a").all()) {
+      await expect(link).toHaveAttribute("target", "_blank")
+      links.push((await link.getAttribute("href"))!)
+    }
+    await page.keyboard.press("Escape")
+    await expect(page.locator(".popup")).toHaveCount(0)
+  }
+  expect(links).toHaveLength(16)
+  expect(new Set(links).size).toBe(16)
+  for (const link of links) expect(link).toMatch(/^https:\/\/\S+$/)
 })

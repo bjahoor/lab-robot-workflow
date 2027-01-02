@@ -1,5 +1,5 @@
 export type Route = {
-  /** How we'd build it, and a smaller line about when it works. */
+  /** How I'd build it, and a smaller line about when it works. */
   build: string
   note?: string
   data: string
@@ -20,7 +20,7 @@ export type Skill = {
   learned?: Route & { why: string; policySteps: number[]; starts: string; ends: string }
 }
 
-const EXACT = "Things have to be exactly where we expect."
+const EXACT = "Things have to be exactly where they’re expected."
 
 export const skills: Skill[] = [
   {
@@ -48,7 +48,7 @@ export const skills: Skill[] = [
     check: "New tool is locked on",
     ready: "The new tool is locked on.",
     never: "a dropped tool",
-    steps: [["Move to the dock", 0.2], ["Let go of the old tool", 0.37], ["Lock onto the new one", 0.72], ["Move to the tips", 1]],
+    steps: [["Move to the dock", 0.2], ["Let go of the old tool", 0.37], ["Lock onto the new one", 0.72], ["Move away", 1]],
     why: "The dock never moves, so there’s nothing to learn.",
     scripted: {
       build: "Go to fixed spots, because the tools always park in the same place.",
@@ -56,21 +56,21 @@ export const skills: Skill[] = [
     },
   },
   {
-    title: "Change the tip",
+    title: "Get a clean tip",
     check: "Clean tip is on",
-    ready: "A clean tip is on and sealed.",
+    ready: "A clean tip is on and secure.",
     never: "a used tip in a new sample",
-    steps: [["Move over the bin", 0.13], ["Drop the old tip", 0.3], ["Press on a clean one", 0.75], ["Move to the tube", 1]],
+    steps: [["Move over the bin", 0.13], ["Drop the old tip", 0.3], ["Pick up a clean one", 0.75], ["Move to the tube", 1]],
     why: "Every tip’s spot is known, so there’s nothing to learn.",
     scripted: {
-      build: "Count through the box, one tip per tube.",
-      data: "Measured position of the tip box, and how hard to press.",
+      build: "Count through the clean tips, one per tube.",
+      data: "Measured positions of the clean tips and the bin.",
     },
   },
   {
     title: "Draw liquid",
-    check: "Right amount in the tip",
-    ready: "The right amount is in the tip, with no air.",
+    check: "Right amount is drawn",
+    ready: "The right amount is drawn, with no air.",
     never: "touching the glass hard, or mixing samples",
     steps: [["Move above the tube", 0.2], ["Guide the tip in", 0.46], ["Draw as it drops", 0.74], ["Lift straight out", 1]],
     scripted: {

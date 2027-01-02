@@ -1,5 +1,6 @@
-import { useEffect, useImperativeHandle, useRef, useState, type Ref, type RefObject } from "react"
+import { useImperativeHandle, useRef, useState, type Ref, type RefObject } from "react"
 import { skills } from "../skillList"
+import { useDialog } from "../useDialog"
 import { Scripted } from "./Method"
 import { BuildFigure, DataFigure, Figure, ReadyFigure } from "./SkillFigures"
 
@@ -56,7 +57,7 @@ function Version({ skill, learned, live }: { skill: number; learned: boolean; li
         <section>
           {live ? <BuildFigure key={shown} skill={skill} learned={learned} /> : <Figure />}
           <div>
-            <h3>How we’d build it</h3>
+            <h3>How I’d build it</h3>
             <p>{route.build}</p>
             {learned && <p className="small"><b>Starts</b> {policy!.starts}. <b>Ends</b> when {policy!.ends}.</p>}
             {route.note && <p className="small">{route.note}</p>}
@@ -73,7 +74,7 @@ function Version({ skill, learned, live }: { skill: number; learned: boolean; li
         <section>
           {live ? <ReadyFigure key={skill} /> : <Figure />}
           <div>
-            <h3>How we know it’s ready</h3>
+            <h3>How I’d know it’s ready</h3>
             <p>{ready}</p>
             <p className="small">At least 499 out of 500 runs succeed.{policy && " The same test for both routes."}</p>
             <p className="small"><b>Never allowed:</b> {never}.</p>
@@ -83,8 +84,6 @@ function Version({ skill, learned, live }: { skill: number; learned: boolean; li
     </div>
   )
 }
-
-const SCROLL_KEYS = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"]
 
 /** Shows how far the picture has played, from 0 to 1. */
 export type SkillPopUpHandle = { showProgress: (t: number) => void }
@@ -117,24 +116,7 @@ export function SkillPopUp({ ref, skill, picture, onSkill, onStep, onClose }: Pr
     },
   }), [moments])
 
-  useEffect(() => {
-    const box = dialog.current
-    if (!box.open) box.showModal()
-    // The page behind stays still. Only the pop-up itself scrolls, when it doesn't fit.
-    const hold = (event: Event) => {
-      const fits = sheet.current.scrollHeight <= sheet.current.clientHeight
-      if (fits || !sheet.current.contains(event.target as Node)) event.preventDefault()
-    }
-    const holdKeys = (event: KeyboardEvent) => { if (SCROLL_KEYS.includes(event.key)) hold(event) }
-    box.addEventListener("wheel", hold, { passive: false })
-    box.addEventListener("touchmove", hold, { passive: false })
-    box.addEventListener("keydown", holdKeys)
-    return () => {
-      box.removeEventListener("wheel", hold)
-      box.removeEventListener("touchmove", hold)
-      box.removeEventListener("keydown", holdKeys)
-    }
-  }, [])
+  useDialog(dialog, sheet)
 
   const go = (by: number) => {
     const next = skill + by

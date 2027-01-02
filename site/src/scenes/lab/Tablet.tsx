@@ -15,7 +15,7 @@ const body = extrude(roundRect(16.8, 20.8, 0.9), 0.8)
 
 type Props = Omit<ThreeElements["group"], "ref"> & { ref?: Ref<TabletHandle>; transfers: Transfer[] }
 
-/** Our record on a tablet. It opens with the vial assigned to each tube, and a line lights up once that transfer is done. */
+/** The record on a tablet. It opens with the vial assigned to each tube, and a line lights up once that transfer is done. */
 export function Tablet({ ref, transfers, ...props }: Props) {
   const group = useRef<Group>(null!)
   const screen = useDrawing(640, 800, (pen, done: number, current: number, marked: number) => {

@@ -18,7 +18,7 @@ const v = (x: number, y: number, z: number) => new Vector3(x, y, z)
 /** Eased progress of `t` between two moments. */
 const ease = (t: number, from: number, to: number) => MathUtils.smoothstep(t, from, to)
 
-/** Example samples. The list gives the tubes, and we assign the vials. */
+/** Example samples. The list gives the tubes, and I assign the vials. */
 const transfers: Transfer[] = [
   { tube: [2, 4], vial: 3, amount: 0.8 },
   { tube: [2, 5], vial: 1, amount: 1 },

@@ -25,8 +25,8 @@ const stages: Stage[] = [
     dots: [
       { spot: "list", title: "The list", text: "From the machine: what to do. (2, 4) means row 2, column 4. Those tubes are orange here. These are examples." },
       { spot: "pipette", title: "Pipette", text: "Draws up liquid, then lets it out somewhere else." },
-      { spot: "vials", title: "Vials", text: "The list doesn’t say where samples go, so we assign each tube its own vial before starting. Nothing mixes." },
-      { spot: "record", title: "The record", text: "From us: the vial we assigned to each tube. A line lights up once that transfer is done." },
+      { spot: "vials", title: "Vials", text: "The list doesn’t say where samples go, so I’d give each tube its own vial before starting. Nothing mixes." },
+      { spot: "record", title: "The record", text: "What I’d add: the vial picked for each tube. A line lights up once that transfer is done." },
     ],
   },
   {

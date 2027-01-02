@@ -4,7 +4,7 @@ import { Machine } from "./lab/Machine"
 import { materials } from "./lab/materials"
 import { HANDOFF_Z, SECOND_RACK_X, Shelf, SHELF_Y, VIALS_X } from "./lab/Shelf"
 import { NEXT_TIP, TipBin, TipBox } from "./lab/Tips"
-import { DOCK, HOOK_BACK, HOOK_TOP, HookTool, PIPETTE_TOP, PipetteTool, Tip, ToolHead, ToolStand, type HookHandle, type PipetteToolHandle } from "./lab/Tools"
+import { DOCK, HOOK_BACK, HOOK_TOP, HookTool, LIQUID_TOP, LiquidTool, Tip, ToolHead, ToolStand, type LiquidToolHandle } from "./lab/Tools"
 import { leanOf, TubeRack, tubeAt, type Transfer, type TubeRackHandle } from "./lab/TubeRack"
 import { VIAL_DEPTH, VIAL_FLOOR, vialAt, VialTray, type VialTrayHandle } from "./lab/VialTray"
 
@@ -44,11 +44,11 @@ const SecondRack = () => <TubeRack transfers={NO_SAMPLES} position={[SECOND_RACK
 const LANE = -16.6, FLOOR = 8.95, EDGE = 15.1, SEAT = -2.6, SHELF_Z = 15.6
 
 function MoveRack({ ref }: SkillProps) {
-  const rack = useRef<TubeRackHandle>(null!), tool = useRef<HookHandle>(null!), head = useRef<Group>(null!)
+  const rack = useRef<TubeRackHandle>(null!), tool = useRef<Group>(null!), head = useRef<Group>(null!)
   useLayoutEffect(() => transfers.forEach((_, i) => rack.current.setLevel(i, 1)), [])
   useImperativeHandle(ref, () => ({
     play(t) {
-      const { position, rotation } = rack.current.group, { group, pinch } = tool.current
+      const { position, rotation } = rack.current.group, group = tool.current
       const z = lerp(SEAT, SHELF_Z + RACK_Z, ease(t, 0.36, 0.84)), up = ease(t, 0.24, 0.35), top = SHELF_Y + ON_SHELF
       // The back drags on the machine's floor while the bottom rests on the front edge. Past the balance point it lies flat on the shelf.
       const slope = Math.min(0.05, (top + 0.03 - FLOOR) / Math.max(EDGE - z + RACK_HALF, RACK_HALF)) * up
@@ -60,7 +60,6 @@ function MoveRack({ ref }: SkillProps) {
       group.position.copy(v(0, SLOT, RACK_HALF).applyEuler(rotation)).add(position)
       group.position.y -= 0.28 * (1 - ease(t, 0.2, 0.25) + leave)
       group.position.z += come * 12 + leave * 3.4
-      pinch(ease(t, 0.17, 0.23) - ease(t, 0.86, 0.9))
       lock(head.current, group, HOOK_TOP, HOOK_BACK)
     },
   }), [])
@@ -79,36 +78,33 @@ function MoveRack({ ref }: SkillProps) {
 }
 
 function ChangeTool({ ref }: SkillProps) {
-  const hook = useRef<HookHandle>(null!), pipette = useRef<PipetteToolHandle>(null!), head = useRef<Group>(null!)
-  useLayoutEffect(() => {
-    hook.current.pinch(0)
-    pipette.current.set(0, false)
-  }, [])
+  const hook = useRef<Group>(null!), liquid = useRef<LiquidToolHandle>(null!), head = useRef<Group>(null!)
+  useLayoutEffect(() => liquid.current.set(0, false), [])
   useImperativeHandle(ref, () => ({
     play(t) {
       const come = (1 - ease(t, 0, 0.2)) * 20, away = ease(t, 0.72, 0.94) * 20
       const lift = ease(t, 0.27, 0.37) - ease(t, 0.53, 0.65)
-      hook.current.group.position.set(DOCK.hook, DOCK.y - HOOK_TOP, come - HOOK_BACK)
-      pipette.current.group.position.set(DOCK.pipette, DOCK.y - PIPETTE_TOP, away)
-      head.current.position.set(lerp(DOCK.hook, DOCK.pipette, ease(t, 0.37, 0.53)), DOCK.y + lift * 7, come + away)
+      hook.current.position.set(DOCK.hook, DOCK.y - HOOK_TOP, come - HOOK_BACK)
+      liquid.current.group.position.set(DOCK.liquid, DOCK.y - LIQUID_TOP, away)
+      head.current.position.set(lerp(DOCK.hook, DOCK.liquid, ease(t, 0.37, 0.53)), DOCK.y + lift * 7, come + away)
     },
   }), [])
   return (
     <>
       <ToolStand />
       <HookTool ref={hook} />
-      <PipetteTool ref={pipette} />
+      <LiquidTool ref={liquid} />
       <ToolHead ref={head} />
     </>
   )
 }
 
 const BIN_X = -9, TIPS_X = 7.4, OVER_BIN = 19
-/** How far the pipette pushes into a tip to seal it. */
+/** How far the tool pushes into a tip to hold it. */
 const PRESS = 1.3
 
 function ChangeTip({ ref }: SkillProps) {
-  const tool = useRef<PipetteToolHandle>(null!), head = useRef<Group>(null!), next = useRef<Mesh>(null!), used = useRef<Mesh>(null!)
+  const tool = useRef<LiquidToolHandle>(null!), head = useRef<Group>(null!), next = useRef<Mesh>(null!), used = useRef<Mesh>(null!)
   useImperativeHandle(ref, () => ({
     play(t) {
       const { group, set } = tool.current
@@ -123,7 +119,7 @@ function ChangeTip({ ref }: SkillProps) {
       next.current.visible = !taken
       used.current.visible = t >= 0.14 && t < 0.31
       used.current.position.y = OVER_BIN - drop * drop * 18
-      lock(head.current, group, PIPETTE_TOP)
+      lock(head.current, group, LIQUID_TOP)
     },
   }), [])
   return (
@@ -131,7 +127,7 @@ function ChangeTip({ ref }: SkillProps) {
       <TipBin position-x={BIN_X} />
       <TipBox next={next} position-x={TIPS_X} />
       <Tip ref={used} position-x={BIN_X} />
-      <PipetteTool ref={tool} />
+      <LiquidTool ref={tool} />
       <ToolHead ref={head} />
     </>
   )
@@ -144,7 +140,7 @@ const BEFORE = 0.36, AFTER = 0.03
 const FULL_TIP = 0.96
 
 function DrawLiquid({ ref }: SkillProps) {
-  const rack = useRef<TubeRackHandle>(null!), tool = useRef<PipetteToolHandle>(null!), head = useRef<Group>(null!)
+  const rack = useRef<TubeRackHandle>(null!), tool = useRef<LiquidToolHandle>(null!), head = useRef<Group>(null!)
   useLayoutEffect(() => transfers.forEach((_, i) => { if (i) rack.current.setLevel(i, 1) }), [])
   useImperativeHandle(ref, () => ({
     play(t) {
@@ -156,7 +152,7 @@ function DrawLiquid({ ref }: SkillProps) {
       group.position.set(TUBE[0] + tip.x - seek * 4, 1.3 + tip.y + seek * 1.5, RACK_Z + TUBE[1] + tip.z + seek * 13)
       group.quaternion.identity().slerp(lean, 1 - ease(along, 12.5, 16))
       set(drawn * FULL_TIP)
-      lock(head.current, group, PIPETTE_TOP)
+      lock(head.current, group, LIQUID_TOP)
     },
   }), [])
   return (
@@ -164,7 +160,7 @@ function DrawLiquid({ ref }: SkillProps) {
       <Shelf />
       <SecondRack />
       <TubeRack ref={rack} transfers={transfers} position={[0, ON_SHELF, RACK_Z]} />
-      <PipetteTool ref={tool} />
+      <LiquidTool ref={tool} />
       <ToolHead ref={head} />
     </group>
   )
@@ -175,7 +171,7 @@ const stream = new CylinderGeometry(0.1, 0.1, 1, 10).translate(0, 0.5, 0)
 const CLEAR = 15.6, MOUTH = 8.27
 
 function ReleaseLiquid({ ref }: SkillProps) {
-  const rack = useRef<TubeRackHandle>(null!), vials = useRef<VialTrayHandle>(null!), tool = useRef<PipetteToolHandle>(null!)
+  const rack = useRef<TubeRackHandle>(null!), vials = useRef<VialTrayHandle>(null!), tool = useRef<LiquidToolHandle>(null!)
   const head = useRef<Group>(null!), pour = useRef<Mesh>(null!)
   const [{ vial }, finished] = transfers
   useLayoutEffect(() => {
@@ -197,7 +193,7 @@ function ReleaseLiquid({ ref }: SkillProps) {
       pour.current.visible = out > 0.01 && out < 0.99
       pour.current.position.set(VIALS_X, surface, z)
       pour.current.scale.y = Math.max(0.01, group.position.y - surface)
-      lock(head.current, group, PIPETTE_TOP)
+      lock(head.current, group, LIQUID_TOP)
     },
   }), [vial])
   return (
@@ -207,28 +203,27 @@ function ReleaseLiquid({ ref }: SkillProps) {
       <TubeRack ref={rack} transfers={transfers} position={[0, ON_SHELF, RACK_Z]} />
       <VialTray ref={vials} position={[VIALS_X, ON_SHELF, VIALS_Z]} />
       <mesh ref={pour} material={materials.listed} geometry={stream} />
-      <PipetteTool ref={tool} />
+      <LiquidTool ref={tool} />
       <ToolHead ref={head} />
     </group>
   )
 }
 
 function HandOff({ ref }: SkillProps) {
-  const rack = useRef<TubeRackHandle>(null!), vials = useRef<VialTrayHandle>(null!), tool = useRef<HookHandle>(null!), head = useRef<Group>(null!)
+  const rack = useRef<TubeRackHandle>(null!), vials = useRef<VialTrayHandle>(null!), tool = useRef<Group>(null!), head = useRef<Group>(null!)
   useLayoutEffect(() => {
     transfers.forEach((_, i) => rack.current.setLevel(i, AFTER));
     [0.9, 0.8, 0.67, 0.55].forEach((level, i) => vials.current.setLevel(i + 1, level))
   }, [])
   useImperativeHandle(ref, () => ({
     play(t) {
-      const { position } = vials.current.group, { group, pinch } = tool.current
+      const { position } = vials.current.group, group = tool.current
       const come = 1 - ease(t, 0, 0.2), leave = ease(t, 0.86, 1)
       // It slides along its lane and is never lifted, because the vials are open.
       position.set(VIALS_X, ON_SHELF, lerp(VIALS_Z, HANDOFF_Z, ease(t, 0.38, 0.8)))
       group.position.copy(position)
       group.position.y += SLOT - 0.28 * (1 - ease(t, 0.3, 0.36) + leave)
       group.position.z += VIALS_HALF + come * 11 + leave * 5
-      pinch(ease(t, 0.22, 0.31) - ease(t, 0.82, 0.87))
       lock(head.current, group, HOOK_TOP, HOOK_BACK)
     },
   }), [])
