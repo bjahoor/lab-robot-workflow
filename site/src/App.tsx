@@ -7,12 +7,13 @@ import { Decisions } from "./sections/Decisions"
 import { Example } from "./sections/Example"
 import { Failures } from "./sections/Failures"
 import { Hardware } from "./sections/Hardware"
+import { Learned } from "./sections/Learned"
 import { OneArm } from "./sections/OneArm"
 import { Opening } from "./sections/Opening"
 import { Perception } from "./sections/Perception"
+import { Scripted } from "./sections/Scripted"
 import { Skills } from "./sections/Skills"
 import { Task } from "./sections/Task"
-import { Training } from "./sections/Training"
 import { theme } from "./theme"
 import { useSmoothScroll } from "./useSmoothScroll"
 
@@ -21,8 +22,9 @@ const links = [
   { id: "skills", label: "Skills" },
   { id: "hardware", label: "Hardware", also: "one-arm" },
   { id: "perception", label: "Perception" },
-  { id: "training", label: "Training" },
   { id: "chaining", label: "Chaining" },
+  { id: "scripted", label: "Scripted" },
+  { id: "learned", label: "Learned" },
   { id: "failures", label: "Failures" },
   { id: "decisions", label: "Decisions" },
   { id: "example", label: "Example" },
@@ -43,8 +45,9 @@ export function App() {
             <Hardware />
             <OneArm />
             <Perception />
-            <Training />
             <Chaining />
+            <Scripted />
+            <Learned />
             <Failures />
             <Decisions />
             <Example />

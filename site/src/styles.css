@@ -588,7 +588,8 @@ main::before,
   color: var(--ink);
   font-size: 16px;
   line-height: 1.5;
-  overflow: hidden;
+  /* Not hidden: that can still be scrolled while the sheet slides in, and leave it a little off screen. */
+  overflow: clip;
 }
 .popup[open] { display: grid; grid-template: minmax(0, 1fr) / 48px minmax(0, 62.5rem) 48px; place-content: stretch center; align-items: center; column-gap: var(--gap); }
 .popup::backdrop { background: rgb(29 31 38 / 72%); }
